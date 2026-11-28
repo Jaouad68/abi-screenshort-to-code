@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Atlas des hymnes nationaux : les hymnes de tous les pays du monde avec leur drapeau, leur traduction, leurs auteurs et un enregistrement à écouter." />
+  <meta name="theme-color" content="#101826" />
+  <title>Hymnes du monde</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <a class="skip" href="#liste">Aller à la liste</a>
+
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="#/" aria-label="Accueil">
+        <img src="icon.svg" alt="" width="34" height="34" />
+        <span>Hymnes <em>du monde</em></span>
+      </a>
+      <nav class="tabs" aria-label="Sections">
+        <a href="#/" data-tab="atlas">Atlas</a>
+        <a href="#/favoris" data-tab="favoris">Favoris <span class="badge" id="favCount">0</span></a>
+        <a href="#/quiz" data-tab="quiz">Quiz</a>
+        <a href="#/chronologie" data-tab="chronologie"><span class="lg">Chronologie</span><span class="sm">Frise</span></a>
+      </nav>
+      <button class="icon-btn" id="themeBtn" aria-label="Changer de thème" title="Thème clair / sombre">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="app">
+    <!-- ===== ATLAS ===== -->
+    <section class="view" data-view="atlas">
+      <div class="hero wrap">
+        <div class="hero-text">
+          <p class="eyebrow">Atlas sonore</p>
+          <h1>Tous les hymnes nationaux,<br />drapeau par drapeau.</h1>
+          <p class="lead" id="heroLead">Chargement…</p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" id="randomBtn">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M17 3h4v4h-2V6.4l-4.3 4.3-1.4-1.4L17.6 5H17zm-14 1.4L4.4 3l16.6 16.6V18h2v4h-4v-2h1.6zM3 18.6l5.3-5.3 1.4 1.4L4.4 20z"/></svg>
+              Un hymne au hasard
+            </button>
+            <a class="btn btn-ghost" href="#/quiz">Tester mes connaissances</a>
+          </div>
+        </div>
+        <aside class="daily" id="daily" aria-label="Hymne du jour"></aside>
+      </div>
+
+      <div class="wrap stats" id="stats"></div>
+
+      <div class="toolbar-wrap">
+        <div class="wrap toolbar" role="search">
+          <label class="search">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M10 2a8 8 0 0 1 6.3 12.9l5.4 5.4-1.4 1.4-5.4-5.4A8 8 0 1 1 10 2zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12z"/></svg>
+            <input id="q" type="search" placeholder="Pays, titre, compositeur, langue…" autocomplete="off" aria-label="Rechercher" />
+            <kbd>/</kbd>
+          </label>
+          <div class="chips" id="continents" role="radiogroup" aria-label="Continent"></div>
+          <div class="toolbar-end">
+            <select id="sort" aria-label="Trier">
+              <option value="pays">Pays (A → Z)</option>
+              <option value="ancien">Adoption (plus ancien)</option>
+              <option value="recent">Adoption (plus récent)</option>
+              <option value="titre">Titre de l'hymne</option>
+            </select>
+            <label class="toggle" title="Inclure les territoires et nations constitutives">
+              <input type="checkbox" id="terr" /> Territoires
+            </label>
+            <label class="toggle" title="Seulement les hymnes avec un enregistrement">
+              <input type="checkbox" id="audioOnly" /> Avec audio
+            </label>
+            <div class="seg" role="group" aria-label="Affichage">
+              <button id="viewGrid" class="on" aria-pressed="true" title="Grille">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></svg>
+              </button>
+              <button id="viewList" aria-pressed="false" title="Liste">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M3 4h18v3H3zm0 6.5h18v3H3zM3 17h18v3H3z"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="wrap letters" id="letters" aria-label="Aller à la lettre"></div>
+      </div>
+
+      <div class="wrap">
+        <p class="count" id="count" aria-live="polite"></p>
+        <div id="liste" class="grid"></div>
+        <p class="empty" id="empty" hidden>Aucun hymne ne correspond à cette recherche.</p>
+      </div>
+    </section>
+
+    <!-- ===== FAVORIS ===== -->
+    <section class="view wrap" data-view="favoris" hidden>
+      <h2 class="view-title">Mes favoris</h2>
+      <p class="muted">Les hymnes marqués d'une étoile sont gardés dans ce navigateur. Lancez-les à la suite comme une playlist.</p>
+      <div class="hero-actions"><button class="btn btn-primary" id="playFavs">Écouter mes favoris</button></div>
+      <div id="favList" class="grid"></div>
+      <p class="empty" id="favEmpty">Pas encore de favori. Touchez l'étoile d'une fiche pour l'ajouter.</p>
+    </section>
+
+    <!-- ===== QUIZ ===== -->
+    <section class="view wrap" data-view="quiz" hidden>
+      <h2 class="view-title">Quiz des hymnes</h2>
+      <div class="quiz-modes seg big" role="group" aria-label="Type de quiz">
+        <button data-mode="drapeau" class="on">Le drapeau → le pays</button>
+        <button data-mode="titre">Le titre → le pays</button>
+        <button data-mode="ecoute">L'écoute → le pays</button>
+      </div>
+      <div class="quiz-card" id="quiz"></div>
+    </section>
+
+    <!-- ===== CHRONOLOGIE ===== -->
+    <section class="view wrap" data-view="chronologie" hidden>
+      <h2 class="view-title">Chronologie des adoptions</h2>
+      <p class="muted">Année d'adoption officielle (ou d'usage) de chaque hymne, par siècle.</p>
+      <div id="timeline" class="timeline"></div>
+    </section>
+  </main>
+
+  <!-- ===== FICHE ===== -->
+  <dialog id="sheet" class="sheet" aria-labelledby="sheetTitle">
+    <div class="sheet-body" id="sheetBody"></div>
+  </dialog>
+
+  <!-- ===== LECTEUR ===== -->
+  <div class="player" id="player" hidden>
+    <div class="wrap player-inner">
+      <button class="player-flag" id="pFlagBtn" aria-label="Ouvrir la fiche"><img id="pFlag" alt="" /></button>
+      <div class="player-meta">
+        <strong id="pTitle"></strong>
+        <span id="pSub"></span>
+      </div>
+      <div class="player-ctrl">
+        <button class="icon-btn" id="pPrev" aria-label="Précédent">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M6 5h2v14H6zm3.5 7L19 5v14z"/></svg>
+        </button>
+        <button class="icon-btn play" id="pPlay" aria-label="Lecture">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path id="pPlayIcon" fill="currentColor" d="M8 5v14l11-7z"/></svg>
+        </button>
+        <button class="icon-btn" id="pNext" aria-label="Suivant">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M16 5h2v14h-2zM5 5l9.5 7L5 19z"/></svg>
+        </button>
+      </div>
+      <div class="player-bar">
+        <span id="pCur">0:00</span>
+        <input type="range" id="pSeek" min="0" max="1000" value="0" aria-label="Position" />
+        <span id="pDur">0:00</span>
+      </div>
+      <button class="icon-btn" id="pClose" aria-label="Fermer le lecteur">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg>
+      </button>
+    </div>
+    <audio id="audio" preload="none"></audio>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <footer class="foot wrap">
+    <p>Données : <a href="https://fr.wikipedia.org/wiki/Liste_des_hymnes_nationaux" target="_blank" rel="noopener">Wikipédia</a> (CC BY-SA 4.0) ·
+      Enregistrements : <a href="https://commons.wikimedia.org/wiki/Category:National_anthems" target="_blank" rel="noopener">Wikimedia Commons</a>, la plupart par l'orchestre de l'US Navy (domaine public) ·
+      Drapeaux : <a href="https://github.com/lipis/flag-icons" target="_blank" rel="noopener">flag-icons</a> (MIT).</p>
+  </footer>
+
+  <script src="data/hymnes.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
