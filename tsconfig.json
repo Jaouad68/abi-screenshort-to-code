@@ -30,5 +30,16 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules"]
+  "exclude": [
+    "node_modules",
+    ".claude",
+    "cours-ou-pas-95",
+    "electricien-devis",
+    "foulee",
+    "sillon",
+    "ondes",
+    "mercredi",
+    "carte-de-voyages",
+    "replica"
+  ]
 }
