@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Merci pour ta commande : Foulée</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .merci { max-width: 560px; margin: 0 auto; padding: 40px 20px 64px; }
+    .merci h1 { font-size: 28px; font-weight: 500; margin: 0 0 8px; }
+    .merci ul { list-style: none; padding: 0; margin: 20px 0; border-top: 1px solid var(--line); }
+    .merci li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .merci .btn { display: grid; place-items: center; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <a class="brand" href="./" aria-label="Foulée, accueil"><svg viewBox="0 0 64 32"><path d="M14 4h30l-3 6H23l-1.5 3H37l-3 6H18.5L15 26H7z" fill="currentColor"/><path d="M46 13h14l-2 4H44zM42 21h12l-2 4H40z" fill="currentColor"/></svg></a>
+  </header>
+  <main class="merci" id="merci" aria-live="polite">
+    <p class="note">Vérification du paiement…</p>
+  </main>
+  <script>
+  (async () => {
+    const root = document.getElementById("merci");
+    const eur = (c) => (c / 100).toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+    const back = `<a class="btn" href="./">Continuer mes achats</a>`;
+    const id = new URLSearchParams(location.search).get("session_id");
+    if (!id) { root.innerHTML = `<h1>Lien incomplet</h1><p>Ce lien ne correspond à aucune commande.</p>${back}`; return; }
+
+    // Le webhook peut arriver quelques secondes après la redirection : on réessaie un peu.
+    let o, err;
+    for (let i = 0; i < 4; i++) {
+      try {
+        const res = await fetch("/api/order?session_id=" + encodeURIComponent(id));
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) { err = body.error || "Commande introuvable."; break; }
+        o = body;
+        if (o.status === "paid") break;
+      } catch { err = "Connexion impossible, recharge la page."; }
+      await new Promise((r) => setTimeout(r, 1500));
+    }
+    if (!o) { root.innerHTML = `<h1>Oups</h1><p>${esc(err)}</p>${back}`; return; }
+
+    if (o.status !== "paid") {
+      root.innerHTML = `<h1>Paiement en attente</h1><p>Ta commande n° ${esc(o.reference)} est enregistrée, le paiement n'est pas encore confirmé. Recharge cette page dans un instant.</p>${back}`;
+      return;
+    }
+    localStorage.removeItem("foulee-cart");
+    root.innerHTML = `
+      <h1>Merci, c'est commandé !</h1>
+      <p>Commande n° <strong>${esc(o.reference)}</strong>. Un reçu Stripe part à l'adresse e-mail saisie au paiement.</p>
+      <ul>${o.items.map((i) => `<li><span>${i.quantity} × ${esc(i.name)}, taille ${esc(i.size)}</span><span>${eur(i.unit_price_cents * i.quantity)}</span></li>`).join("")}</ul>
+      <div class="row"><span>Sous-total</span><span>${eur(o.subtotal_cents)}</span></div>
+      <div class="row"><span>Livraison</span><span>${o.shipping_cents ? eur(o.shipping_cents) : "Gratuite"}</span></div>
+      <div class="row row--total"><span>Total payé</span><span>${eur(o.total_cents)}</span></div>
+      ${back}`;
+  })();
+  </script>
+</body>
+</html>
