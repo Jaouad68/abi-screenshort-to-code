@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Foulée : équipement de course pour l'hiver</title>
+  <meta name="description" content="Vestes, collants et chaussures de course pour courir sous la pluie. Livraison avant les fêtes.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#catalogue">Aller aux produits</a>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-logo" viewBox="0 0 64 32"><path d="M14 4h30l-3 6H23l-1.5 3H37l-3 6H18.5L15 26H7z" fill="currentColor"/><path d="M46 13h14l-2 4H44zM42 21h12l-2 4H40z" fill="currentColor"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></g></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></g></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8h16l-1 13H5z"/><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"/></g></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <header class="header">
+    <a class="brand" href="#" aria-label="Foulée, accueil"><svg><use href="#i-logo"/></svg></a>
+    <nav class="actions" aria-label="Raccourcis">
+      <button class="icon-btn" data-open="search" aria-label="Rechercher"><svg><use href="#i-search"/></svg></button>
+      <button class="icon-btn" data-open="account" aria-label="Mon compte"><svg><use href="#i-user"/></svg></button>
+      <button class="icon-btn" data-open="cart" aria-label="Panier"><svg><use href="#i-bag"/></svg><span class="badge" id="cart-count" hidden>0</span></button>
+      <button class="icon-btn" data-open="menu" aria-label="Menu"><svg><use href="#i-menu"/></svg></button>
+    </nav>
+  </header>
+
+  <p class="promo">
+    Reçois tes cadeaux à temps : commande avant le <span id="deadline">20/12 à 23 h 59</span> CET pour recevoir tes cadeaux avant les fêtes.
+    <a href="#catalogue" data-filter="tous">Acheter</a>
+  </p>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__rain" aria-hidden="true"></div>
+      <div class="hero__runners" aria-hidden="true">
+        <svg viewBox="0 0 400 520">
+          <defs>
+            <linearGradient id="g-blue" x1="0" x2="1"><stop offset="0" stop-color="#3d6e93"/><stop offset="1" stop-color="#5b8bb0"/></linearGradient>
+            <linearGradient id="g-white" x1="0" x2="1"><stop offset="0" stop-color="#dfe3ea"/><stop offset="1" stop-color="#f7f8fb"/></linearGradient>
+          </defs>
+          <!-- coureur 1 -->
+          <g>
+            <circle cx="120" cy="80" r="26" fill="#5b8bb0"/>
+            <path d="M80 120q40-22 80 0l12 150H68z" fill="url(#g-blue)"/>
+            <path d="M92 130l56 0-10 70-36 0z" fill="#1b1f24"/>
+            <path d="M70 128l-18 130 18 4 18-110zM170 128l18 130-18 4-18-110z" fill="#22272e"/>
+            <path d="M74 270h92l-6 60H80z" fill="#111"/>
+            <path d="M86 330h24l-4 140H90zM130 330h24l-6 140h-16z" fill="#7a5a48"/>
+            <path d="M82 468h34l6 18H74zM128 468h34l8 18h-46z" fill="#eef0f3"/>
+          </g>
+          <!-- coureuse 2 -->
+          <g>
+            <path d="M258 64q22-6 34 12 8 20-6 34l-30 0q-14-22 2-46z" fill="#1b1410"/>
+            <circle cx="270" cy="92" r="22" fill="#a77a5f"/>
+            <path d="M234 130q36-20 72 0l8 150h-88z" fill="url(#g-white)"/>
+            <path d="M268 128v150" stroke="#1b1f24" stroke-width="3"/>
+            <path d="M226 136l-14 120 16 4 14-104zM314 136l14 120-16 4-14-104z" fill="#e8ebf0"/>
+            <path d="M232 278h76l-8 196h-22l-8-150-8 150h-22z" fill="#7a1f24"/>
+            <path d="M234 472h34l6 16h-44zM278 472h30l8 16h-40z" fill="#eef0f3"/>
+          </g>
+        </svg>
+      </div>
+      <div class="hero__content">
+        <p class="hero__kicker">Essentiels Foulée pour l'hiver</p>
+        <h1 id="hero-title" class="hero__title">Cours sous l'averse</h1>
+        <div class="hero__ctas">
+          <a class="pill" href="#catalogue" data-filter="adulte">Adulte</a>
+          <a class="pill" href="#catalogue" data-filter="enfant">Enfant</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="catalogue" class="catalogue" aria-labelledby="cat-title">
+      <div class="catalogue__head">
+        <h2 id="cat-title">Équipement pluie</h2>
+        <div class="chips" role="group" aria-label="Filtrer par public">
+          <button class="chip" data-filter="tous" aria-pressed="true">Tous</button>
+          <button class="chip" data-filter="adulte" aria-pressed="false">Adulte</button>
+          <button class="chip" data-filter="enfant" aria-pressed="false">Enfant</button>
+        </div>
+      </div>
+      <p class="catalogue__count" id="count" aria-live="polite"></p>
+      <ul class="grid" id="grid"></ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <svg class="footer__logo"><use href="#i-logo"/></svg>
+    <p>Foulée, équipement de course. Site de démonstration : aucune commande réelle n'est passée.</p>
+  </footer>
+
+  <!-- Recherche -->
+  <div class="overlay" id="search" role="dialog" aria-modal="true" aria-label="Recherche" hidden>
+    <div class="search">
+      <div class="search__bar">
+        <svg><use href="#i-search"/></svg>
+        <input id="search-input" type="search" placeholder="Rechercher" autocomplete="off">
+        <button class="icon-btn" data-close aria-label="Fermer"><svg><use href="#i-close"/></svg></button>
+      </div>
+      <p class="search__hint" id="search-hint">Suggestions : veste, collant, chaussure, enfant</p>
+      <ul class="search__results" id="search-results"></ul>
+    </div>
+  </div>
+
+  <!-- Compte -->
+  <aside class="drawer" id="account" role="dialog" aria-modal="true" aria-labelledby="account-title" hidden>
+    <div class="drawer__head"><h2 id="account-title">Mon compte</h2><button class="icon-btn" data-close aria-label="Fermer"><svg><use href="#i-close"/></svg></button></div>
+    <div class="drawer__body" id="account-body"></div>
+  </aside>
+
+  <!-- Panier -->
+  <aside class="drawer" id="cart" role="dialog" aria-modal="true" aria-labelledby="cart-title" hidden>
+    <div class="drawer__head"><h2 id="cart-title">Panier</h2><button class="icon-btn" data-close aria-label="Fermer"><svg><use href="#i-close"/></svg></button></div>
+    <div class="drawer__body"><ul class="cart" id="cart-list"></ul></div>
+    <div class="drawer__foot" id="cart-foot"></div>
+  </aside>
+
+  <!-- Menu -->
+  <aside class="drawer" id="menu" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+    <div class="drawer__head"><span></span><button class="icon-btn" data-close aria-label="Fermer"><svg><use href="#i-close"/></svg></button></div>
+    <nav class="drawer__body menu">
+      <a href="#catalogue" data-filter="tous">Nouveautés <svg><use href="#i-chev"/></svg></a>
+      <a href="#catalogue" data-filter="adulte">Adulte <svg><use href="#i-chev"/></svg></a>
+      <a href="#catalogue" data-filter="enfant">Enfant <svg><use href="#i-chev"/></svg></a>
+      <a href="#catalogue" data-filter="tous">Offres <svg><use href="#i-chev"/></svg></a>
+      <button class="menu__link" data-open="account">Mon compte <svg><use href="#i-chev"/></svg></button>
+    </nav>
+  </aside>
+
+  <div class="scrim" id="scrim" hidden></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
