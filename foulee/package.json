@@ -1,0 +1,13 @@
+{
+  "name": "foulee",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "vendor": "cp node_modules/@supabase/supabase-js/dist/umd/supabase.js vendor/supabase.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.120.0",
+    "stripe": "23.2.0"
+  }
+}

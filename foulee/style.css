@@ -129,3 +129,16 @@ a { color: inherit; }
 
 .toast { position: fixed; left: 50%; top: 16px; z-index: 60; transform: translate(-50%, calc(-100% - 24px)); visibility: hidden; max-width: calc(100% - 32px); text-align: center; background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 24px; font-size: 14px; transition: transform .25s; pointer-events: none; }
 .toast.show { transform: translate(-50%, 0); visibility: visible; }
+
+/* Compte, commandes, états */
+.link { padding: 0; font: inherit; text-decoration: underline; color: inherit; cursor: pointer; }
+.note { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+.sub { font-size: 17px; font-weight: 500; margin: 24px 0 8px; }
+.tabs { display: flex; gap: 4px; margin: 4px 0 20px; border-bottom: 1px solid var(--line); }
+.tab { padding: 10px 4px; margin-right: 16px; border-bottom: 2px solid transparent; color: var(--muted); }
+.tab[aria-selected="true"] { color: var(--ink); border-color: var(--ink); }
+.orders { list-style: none; margin: 0; padding: 0; }
+.orders li { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.size:disabled { color: #bbb; text-decoration: line-through; cursor: not-allowed; }
+.add:disabled, .btn:disabled { background: #ccc; cursor: not-allowed; }
+.qty button:disabled { color: #ccc; }
