@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="Lumen : tout le programme de Première (voie générale : tronc commun et spécialités), cours, exemples, exercices corrigés et épreuves anticipées de français et de mathématiques." />
+  <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Lumen" />
+  <title>Lumen · Première</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" aria-label="Navigation principale">
+      <div class="brand">
+        <img src="icon.svg" alt="" width="34" height="34" />
+        <div><strong>Lumen</strong><span>Classe de Première</span></div>
+      </div>
+      <nav id="sidenav"></nav>
+      <div class="side-foot" id="sidefoot"></div>
+    </aside>
+
+    <main id="view" tabindex="-1"></main>
+
+    <nav class="tabbar" id="tabbar" aria-label="Navigation"></nav>
+  </div>
+
+  <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" hidden></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data/core.js"></script>
+  <script src="data/maths.js"></script>
+  <script src="data/maths-exos.js"></script>
+  <script src="data/francais.js"></script>
+  <script src="data/francais-exos.js"></script>
+  <script src="data/sciences.js"></script>
+  <script src="data/pc-exos.js"></script>
+  <script src="data/humanites.js"></script>
+  <script src="data/specialites.js"></script>
+  <script src="data/llcer-exos.js"></script>
+  <script src="data/epreuves.js"></script>
+  <script src="data/rediger.js"></script>
+  <script src="data/planning.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

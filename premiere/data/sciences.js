@@ -1,0 +1,80 @@
+// Physique-chimie (spécialité) et Enseignement scientifique (tronc commun, voie générale).
+P1.add({
+  id: "pc", name: "Physique-chimie", short: "Physique-chimie", group: "spe", color: ["#ff9f0a", "#ff375f"], glyph: "⚛", horaire: "4 h / semaine",
+  desc: "Quatre thèmes : constitution et transformations de la matière, mouvement et interactions, l'énergie (conversions et transferts), ondes et signaux.",
+  chapters: [
+    { id: "quantite-matiere", t: "Quantité de matière et solutions", d: "Mole, masse molaire, concentration, dilution, dosage par étalonnage.",
+      cours: [
+        ["La mole", `${DEF("Relations clés", `<p>${F("n = m / M")} (mol, g, g/mol) ; ${F("n = N / N<sub>A</sub>")} avec ${F("N<sub>A</sub> = 6,02 × 10²³ mol⁻¹")} ; pour un gaz ${F("n = V / V<sub>m</sub>")}.</p>`)}<p>La masse molaire d'une molécule est la somme des masses molaires atomiques : ${F("M(H₂O) = 2 × 1,0 + 16,0 = 18,0 g/mol")}.</p>`],
+        ["Concentrations", `<p>Concentration en quantité de matière : ${F("C = n / V")} (mol/L). Concentration en masse : ${F("C<sub>m</sub> = m / V = C × M")}.</p>${MET("Dilution", `<p>La quantité de soluté se conserve : ${F("C₀V₀ = C₁V₁")}. Facteur de dilution ${F("F = C₀/C₁ = V₁/V₀")}.</p>`)}`],
+        ["Dosage spectrophotométrique", `${THM("Loi de Beer-Lambert", `<p>${F("A = k × C")} : l'absorbance est proportionnelle à la concentration (solutions diluées). On trace une droite d'étalonnage avec des solutions étalons, puis on lit C de l'échantillon.</p>`)}<p>La couleur perçue est la couleur complémentaire de celle absorbée (cercle chromatique).</p>`],
+      ],
+      ex: [[`Quelle masse de glucose (M = 180 g/mol) pour préparer 250 mL à 0,10 mol/L ?`, `<p>${F("n = C × V = 0,10 × 0,250 = 0,025 mol")}. ${F("m = n × M = 0,025 × 180 = 4,5 g")}.</p>`]],
+      exo: [[`On dilue 10 fois une solution à 0,50 mol/L. Concentration finale ?`, `<p>${F("0,50 / 10 = 0,050 mol/L")}.</p>`, 1], [`Volume de solution mère à 1,0 mol/L pour obtenir 100 mL à 0,20 mol/L ?`, `<p>${F("V₀ = C₁V₁/C₀ = 0,20 × 100 / 1,0 = 20 mL")}, prélevés à la pipette jaugée puis complétés en fiole de 100 mL.</p>`, 2]],
+      qcm: [["n = m / M : si m = 36 g d'eau (M = 18 g/mol), n =", ["2,0 mol", "0,5 mol", "648 mol", "18 mol"], 0, "36 / 18 = 2."], ["Une solution qui absorbe le bleu paraît :", ["orange", "bleue", "verte", "noire"], 0, "Couleur complémentaire du bleu."], ["Lors d'une dilution, ce qui se conserve :", ["la quantité de soluté", "la concentration", "le volume", "la masse de solution"], 0, "On ajoute seulement du solvant."]] },
+    { id: "avancement", t: "Transformations chimiques et avancement", d: "Équation de réaction, tableau d'avancement, réactif limitant, titrage.",
+      cours: [
+        ["Tableau d'avancement", `<p>Pour ${F("aA + bB → cC + dD")}, les quantités évoluent avec l'avancement x : ${F("n(A) = n₀(A) − ax")}, ${F("n(C) = cx")}.</p>${MET("Réactif limitant", `<p>On calcule ${F("x<sub>max</sub>")} pour chaque réactif (${F("n₀/a")}, ${F("n₀/b")}) : le plus petit est l'avancement maximal et désigne le réactif limitant. Mélange stœchiométrique si les deux s'épuisent ensemble.</p>`)}`],
+        ["Oxydoréduction", `<p>Un <b>oxydant</b> capte des électrons, un <b>réducteur</b> en cède. Couple ${F("Ox / Red")} : ${F("Ox + n e⁻ = Red")}. Une réaction d'oxydoréduction combine deux demi-équations pour que les électrons s'éliminent.</p><p>Exemple : ${F("Cu²⁺ + Zn → Cu + Zn²⁺")}.</p>`],
+        ["Titrage", `<p>À l'<b>équivalence</b>, les réactifs ont été introduits dans les proportions stœchiométriques : ${F("n(titré)/a = n(titrant versé)/b")}. Repérage par changement de couleur.</p>`],
+      ],
+      ex: [[`2 H₂ + O₂ → 2 H₂O avec 3 mol de H₂ et 2 mol de O₂. Réactif limitant ?`, `<p>${F("x<sub>max</sub>(H₂) = 3/2 = 1,5 mol")} ; ${F("x<sub>max</sub>(O₂) = 2 mol")}. H₂ est limitant, ${F("x<sub>max</sub> = 1,5 mol")} : on forme 3 mol d'eau et il reste 0,5 mol de O₂.</p>`]],
+      exo: [[`Équilibrer : Fe³⁺ + e⁻ = Fe²⁺ et I₂ + 2e⁻ = 2I⁻ ; écrire la réaction entre Fe³⁺ et I⁻.`, `<p>${F("2 Fe³⁺ + 2 I⁻ → 2 Fe²⁺ + I₂")}.</p>`, 2]],
+      qcm: [["Un oxydant :", ["capte des électrons", "cède des électrons", "capte des protons", "est toujours un métal"], 0, "Ox + n e⁻ = Red."], ["Le réactif limitant est celui qui :", ["disparaît en premier", "est en plus grande quantité", "a la plus grande masse molaire", "est un gaz"], 0, "Il fixe x<sub>max</sub>."]] },
+    { id: "structure", t: "Structure des entités et cohésion", d: "Schéma de Lewis, géométrie, polarité, interactions, solubilité.",
+      cours: [
+        ["Schéma de Lewis", `<p>Chaque atome cherche à acquérir la configuration du gaz noble le plus proche (règle du duet pour H, de l'octet pour C, N, O…). On représente doublets liants et non liants. C forme 4 liaisons, N 3, O 2, H 1.</p>`],
+        ["Géométrie et polarité", `<ul><li>Géométries : linéaire, triangulaire, tétraédrique (CH₄), pyramidale (NH₃), coudée (H₂O).</li><li>Électronégativité : une liaison entre atomes d'électronégativités différentes est <b>polarisée</b>.</li><li>Une molécule est polaire si les barycentres des charges partielles ne sont pas confondus (H₂O polaire, CO₂ apolaire).</li></ul>`],
+        ["Cohésion et solubilité", `<p>Interactions de Van der Waals, <b>liaison hydrogène</b> (H lié à O, N ou F). « Qui se ressemble s'assemble » : une espèce polaire se dissout dans un solvant polaire. Les savons ont une tête hydrophile et une queue hydrophobe.</p>`],
+      ],
+      exo: [[`Pourquoi l'eau est-elle une molécule polaire ?`, `<p>Les liaisons O–H sont polarisées (O plus électronégatif) et la molécule est coudée : les charges partielles ne se compensent pas.</p>`, 2]],
+      qcm: [["La géométrie de H₂O est :", ["coudée", "linéaire", "tétraédrique", "plane carrée"], 0, "Deux doublets non liants sur O."], ["Le carbone établit :", ["4 liaisons", "2 liaisons", "3 liaisons", "1 liaison"], 0, "Tétravalence du carbone."]] },
+    { id: "organique", t: "Chimie organique", d: "Squelettes, groupes caractéristiques, nomenclature, combustion, synthèse.",
+      cours: [["Groupes caractéristiques", `<table><tr><th>Famille</th><th>Groupe</th><th>Suffixe</th></tr><tr><td>Alcool</td><td>–OH</td><td>-ol</td></tr><tr><td>Aldéhyde</td><td>–CHO</td><td>-al</td></tr><tr><td>Cétone</td><td>C=O interne</td><td>-one</td></tr><tr><td>Acide carboxylique</td><td>–COOH</td><td>acide …-oïque</td></tr></table><p>Formules brute, développée, semi-développée et topologique. Squelette linéaire, ramifié, cyclique. Combustion complète : ${F("alcane + O₂ → CO₂ + H₂O")}. Spectroscopie IR pour identifier les liaisons (O–H large vers 3 300 cm⁻¹, C=O vers 1 700 cm⁻¹).</p>`]],
+      qcm: [["Le propan-2-ol est :", ["un alcool", "une cétone", "un aldéhyde", "un acide"], 0, "Suffixe -ol."], ["Une bande forte vers 1 700 cm⁻¹ en IR indique :", ["une liaison C=O", "une liaison O–H", "une liaison C–H", "une liaison N–H"], 0, "Groupe carbonyle."]] },
+    { id: "mouvement", t: "Mouvement et interactions", d: "Vecteurs position, vitesse, variation de vitesse, forces, champs.",
+      cours: [
+        ["Décrire un mouvement", `<p>Vecteur vitesse ${F("v ≈ (M₍ᵢ₊₁₎ − Mᵢ) / Δt")}, tangent à la trajectoire. Mouvement rectiligne uniforme : v constant.</p>${THM("Lien forces / variation de vitesse", `<p>${F("Σ F = m × Δv / Δt")} (approche de la 2e loi de Newton). Si ΣF = 0, le mouvement est rectiligne uniforme ou immobile (principe d'inertie).</p>`)}`],
+        ["Interactions et champs", `<ul><li>Gravitation : ${F("F = G m₁m₂ / d²")}, ${F("G = 6,67 × 10⁻¹¹ N·m²·kg⁻²")}. Champ de pesanteur ${F("g ≈ 9,8 N/kg")}.</li><li>Loi de Coulomb : ${F("F = k |q₁q₂| / d²")}. Champ électrique ${F("E = F / q")}.</li><li>Lignes de champ, champ uniforme entre deux plaques.</li><li>Fluides : pression ${F("P = F / S")}, loi de la statique ${F("P<sub>B</sub> − P<sub>A</sub> = ρ g (z<sub>A</sub> − z<sub>B</sub>)")}, loi de Mariotte ${F("PV = constante")}.</li></ul>`],
+      ],
+      exo: [[`Force gravitationnelle entre deux masses de 1 000 kg séparées de 10 m ?`, `<p>${F("F = 6,67 × 10⁻¹¹ × 10⁶ / 100 = 6,67 × 10⁻⁷ N")}, négligeable.</p>`, 2], [`Pression à 10 m sous l'eau (ρ = 1 000 kg/m³, P<sub>surface</sub> = 1,0 × 10⁵ Pa) ?`, `<p>${F("P = 1,0 × 10⁵ + 1000 × 9,8 × 10 ≈ 2,0 × 10⁵ Pa")}.</p>`, 2]],
+      qcm: [["Si la somme des forces est nulle, le mouvement est :", ["rectiligne uniforme ou nul", "accéléré", "circulaire", "impossible"], 0, "Principe d'inertie."], ["La force de gravitation varie en :", ["1/d²", "1/d", "d²", "d"], 0, "Loi en inverse du carré."]] },
+    { id: "energie", t: "Énergie : conversions et transferts", d: "Travail, énergies cinétique, potentielle et mécanique, énergie électrique.",
+      cours: [
+        ["Travail et énergie cinétique", `<p>Travail d'une force constante : ${F("W = F · AB = F × AB × cos α")}. Énergie cinétique : ${F("E<sub>c</sub> = ½ m v²")}.</p>${THM("Théorème de l'énergie cinétique", `<p>${F("ΔE<sub>c</sub> = Σ W(F)")}.</p>`)}`],
+        ["Énergie mécanique", `<p>${F("E<sub>pp</sub> = m g z")}, ${F("E<sub>m</sub> = E<sub>c</sub> + E<sub>pp</sub>")}. Sans frottements, ${F("E<sub>m</sub>")} se conserve ; avec frottements, elle diminue (transfert thermique).</p>`],
+        ["Énergie électrique", `<p>Puissance ${F("P = U × I")}, énergie ${F("E = P × Δt")}. Effet Joule ${F("P<sub>J</sub> = R I²")}. Rendement ${F("η = énergie utile / énergie reçue")}. Pile : modèle ${F("U = E − r I")}.</p>`],
+      ],
+      exo: [[`Une bille de 50 g lâchée de 2,0 m sans frottement. Vitesse au sol ?`, `<p>Conservation : ${F("mgh = ½ m v²")} ⇒ ${F("v = √(2gh) = √(39,2) ≈ 6,3 m/s")}.</p>`, 2]],
+      qcm: [["E<sub>c</sub> d'une voiture de 1 000 kg à 20 m/s :", ["200 kJ", "20 kJ", "400 kJ", "10 kJ"], 0, "½ × 1000 × 400 = 200 000 J."], ["Une puissance de 2 kW pendant 3 h consomme :", ["6 kWh", "1,5 kWh", "6 000 kWh", "0,67 kWh"], 0, "E = P × Δt."]] },
+    { id: "ondes", t: "Ondes et signaux", d: "Ondes mécaniques, périodicité, lentilles, couleurs, photon.",
+      cours: [
+        ["Ondes mécaniques progressives", `<p>Propagation d'une perturbation sans transport de matière. Célérité ${F("v = d / Δt")}. Onde périodique : ${F("λ = v × T = v / f")}.</p>`],
+        ["Optique", `<ul><li>Lentille mince convergente : relation de conjugaison ${F("1/OA′ − 1/OA = 1/f′")}, grandissement ${F("γ = A′B′/AB = OA′/OA")}.</li><li>Synthèse additive (écrans, RVB) et soustractive (peintures, filtres, CMJ).</li></ul>`],
+        ["Le photon", `<p>La lumière est aussi un flux de photons d'énergie ${F("E = h ν = h c / λ")}, ${F("h = 6,63 × 10⁻³⁴ J·s")}. Les atomes ont des niveaux d'énergie quantifiés : spectres d'émission et d'absorption.</p>`],
+      ],
+      exo: [[`Un son de 440 Hz se propage à 340 m/s. Longueur d'onde ?`, `<p>${F("λ = 340 / 440 ≈ 0,77 m")}.</p>`, 1]],
+      qcm: [["λ = v × T relie :", ["longueur d'onde, célérité et période", "masse et poids", "tension et intensité", "force et distance"], 0, "Périodicité spatiale et temporelle."], ["En synthèse additive, rouge + vert =", ["jaune", "blanc", "cyan", "magenta"], 0, "R + V = J."]] },
+  ],
+});
+
+
+P1.add({
+  id: "ens-sci", name: "Enseignement scientifique", short: "Ens. scientifique", group: "commun", voie: "generale", color: ["#32ade6", "#30d158"], glyph: "✦", horaire: "2 h / semaine",
+  desc: "Commun à tous les élèves de la voie générale : une longue histoire de la matière, le Soleil notre source d'énergie, la Terre un astre singulier, son et musique.",
+  chapters: [
+    { id: "matiere", t: "Une longue histoire de la matière", d: "Éléments chimiques, radioactivité, cristaux, cellule.",
+      cours: [["L'essentiel", `<ul><li>Les noyaux légers se forment dans le Big Bang, les plus lourds dans les étoiles (nucléosynthèse).</li><li><b>Radioactivité</b> : désintégration spontanée ; demi-vie ${F("t½")} = durée au bout de laquelle la moitié des noyaux s'est désintégrée. Datation au carbone 14.</li><li><b>Cristaux</b> : empilement régulier d'atomes (maille cubique simple, cubique faces centrées). Compacité, masse volumique.</li><li><b>Cellule</b> : unité du vivant, découverte au microscope (Hooke, Schleiden, Schwann).</li></ul>`]],
+      exo: [[`Un échantillon contient 800 noyaux radioactifs (t½ = 5 ans). Combien en reste-t-il après 15 ans ?`, `<p>15 ans = 3 demi-vies : ${F("800 / 2³ = 100")} noyaux.</p>`, 1]],
+      qcm: [["Après 2 demi-vies, il reste :", ["25 %", "50 %", "0 %", "12,5 %"], 0, "½ × ½."], ["Le carbone 14 permet de dater :", ["des restes organiques", "des roches magmatiques anciennes", "des étoiles", "des cristaux de sel"], 0, "Jusqu'à environ 50 000 ans."]] },
+    { id: "soleil", t: "Le Soleil, notre source d'énergie", d: "Rayonnement solaire, bilan radiatif, photosynthèse, bilan thermique du corps.",
+      cours: [["L'essentiel", `<ul><li>Le Soleil tire son énergie de la fusion de l'hydrogène en hélium ; il perd de la masse (${F("E = mc²")}).</li><li>Spectre d'un corps noir : loi de Wien ${F("λ_max × T = 2,9 × 10⁻³ m·K")}.</li><li>Bilan radiatif terrestre : environ 30 % du rayonnement est réfléchi (<b>albédo</b>), le reste est absorbé ; la Terre émet dans l'infrarouge ; l'effet de serre réchauffe la surface.</li><li>La photosynthèse convertit une infime partie de l'énergie solaire en matière organique.</li></ul>`]],
+      qcm: [["L'albédo terrestre moyen vaut environ :", ["0,3", "0,03", "0,9", "1"], 0, "30 % du rayonnement est réfléchi."], ["Plus une étoile est chaude, plus λ_max est :", ["petite", "grande", "constante", "nulle"], 0, "Loi de Wien."]] },
+    { id: "terre", t: "La Terre, un astre singulier", d: "Forme de la Terre, histoire de son âge, Terre dans l'Univers.",
+      cours: [["L'essentiel", `<ul><li>Ératosthène mesure la circonférence terrestre avec l'ombre de deux bâtons (Syène et Alexandrie). Méridiens, parallèles, latitude, longitude, plus court chemin.</li><li>L'âge de la Terre (4,57 milliards d'années) établi par datation radiométrique après des débats (Buffon, Kelvin, Darwin).</li><li>Héliocentrisme : Copernic, Galilée, Kepler.</li></ul>`]],
+      qcm: [["L'âge de la Terre est d'environ :", ["4,6 milliards d'années", "6 000 ans", "13,8 milliards d'années", "100 millions d'années"], 0, "Datation radiométrique."]] },
+    { id: "son", t: "Son et musique", d: "Son, fréquences, gammes, oreille, numérisation.",
+      cours: [["L'essentiel", `<ul><li>Un son est une onde mécanique ; un son pur est sinusoïdal, un son composé est une somme de sinusoïdes (fondamental + harmoniques).</li><li>Hauteur = fréquence du fondamental ; timbre = harmoniques ; niveau sonore en dB : ${F("L = 10 log(I / I₀)")}.</li><li>Gammes : quinte (rapport 3/2), octave (rapport 2), gamme tempérée (rapport ${F("2^(1/12)")} entre deux demi-tons).</li><li>Numérisation : échantillonnage (fréquence), quantification (bits). Un CD : 44,1 kHz, 16 bits.</li></ul>`]],
+      qcm: [["Une octave correspond à une multiplication de la fréquence par :", ["2", "3/2", "12", "10"], 0, "Le la₄ (440 Hz) et le la₅ (880 Hz)."]] },
+  ],
+});
