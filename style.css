@@ -507,3 +507,21 @@ details.week[open] summary > svg { transform: rotate(180deg); }
 }
 .tcard .more { display: block; text-align: center; padding: 10px; font-weight: 600; font-size: 14.5px; }
 .exam-card p { margin-bottom: 16px; }
+
+/* ---------- révisions, sauvegarde, installation ---------- */
+.revcard { display: flex; align-items: center; gap: 14px; color: var(--text); margin-top: 16px; }
+.revcard .rv-ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; flex: none; color: #fff; background: linear-gradient(145deg, #bf5af2, #5e5ce6); }
+.revcard .rv-ic svg { width: 24px; height: 24px; }
+.revcard .body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.revcard .eyebrow { margin: 0; }
+.revcard .chev { color: var(--text-3, var(--text-2)); }
+.revcard .chev svg { width: 16px; height: 16px; }
+.notice { margin-top: 16px; border-left: 4px solid var(--orange, #ff9f0a); }
+.notice p { margin: 4px 0 12px; }
+.sev { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--sep); }
+.sev .sev-t { font-size: 14px; font-weight: 600; color: var(--text-2); }
+.sev .btn.on[data-sev="ok"] { background: var(--green, #30d158); color: #fff; }
+.sev .btn.on[data-sev="ko"] { background: var(--orange, #ff9f0a); color: #fff; }
+.qa.reviewed { opacity: .55; }
+.code-box { width: 100%; font-family: var(--mono); font-size: 12px; padding: 12px; border-radius: 12px; border: 1px solid var(--sep); background: var(--fill); color: var(--text); resize: none; word-break: break-all; }
+.file-btn { cursor: pointer; }
