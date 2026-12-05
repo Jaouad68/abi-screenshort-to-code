@@ -243,6 +243,7 @@ button.row:hover, a.row:hover { background: var(--fill); }
 .def b:first-child, .thm b:first-child, .rem b:first-child, .met b:first-child { display: block; font-size: 12.5px; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px; }
 .f { font-family: "STIX Two Math", "Cambria Math", "Times New Roman", serif; font-size: 1.08em; white-space: nowrap; }
 .fb { display: block; text-align: center; font-family: "STIX Two Math", "Cambria Math", "Times New Roman", serif; font-size: 1.15em; margin: 10px 0; overflow-x: auto; }
+@media (max-width: 600px) { .f { white-space: normal; overflow-wrap: anywhere; } }
 .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: .92em; margin: 0 2px; }
 .frac > span:first-child { border-bottom: 1px solid currentColor; padding: 0 3px; }
 .frac > span:last-child { padding: 0 3px; }
