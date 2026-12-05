@@ -7,9 +7,6 @@
   <meta name="description" content="Répondez à 5 questions et obtenez la liste datée de toutes vos démarches de départ à la retraite : caisses, employeur, impôts, mutuelle, CAF. Gratuit, sans compte.">
   <meta name="theme-color" content="#F6F1E7">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="app.js"></script>
 </head>
@@ -196,7 +193,8 @@
               <span>Votre e-mail</span>
               <input type="email" name="email" autocomplete="email" required placeholder="prenom@exemple.fr">
             </label>
-            <label class="consentement"><input type="checkbox" name="consentement" required> J'accepte d'être prévenu par e-mail à l'ouverture du Pack. Désinscription en un clic.</label>
+            <label class="consentement"><input type="checkbox" name="consentement" required> <span>J'accepte d'être prévenu par e-mail à l'ouverture du Pack. Désinscription en un clic. <a href="confidentialite.html">Comment mon adresse est utilisée</a></span></label>
+            <label class="piege" aria-hidden="true">Ne pas remplir <input type="text" name="site" tabindex="-1" autocomplete="off"></label>
             <p class="erreur" data-erreur="liste" hidden></p>
             <button type="submit" class="bouton bouton--plein">Réserver ma place</button>
             <p class="tarif__note">Aucun paiement aujourd'hui : le Pack est en préparation. Vous serez prévenu à l'ouverture, avec le tarif de lancement.</p>
@@ -238,6 +236,7 @@
     <div class="conteneur pied__inner">
       <p><strong>Jalon</strong> · projet en pré-lancement. Service indépendant, sans lien avec les caisses de retraite ni l'administration.</p>
       <p>Sources : service-public.fr, info-retraite.fr, impots.gouv.fr, caf.fr. Dernière revue du contenu : décembre 2026.</p>
+      <p><a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Confidentialité</a></p>
     </div>
   </footer>
 </body>

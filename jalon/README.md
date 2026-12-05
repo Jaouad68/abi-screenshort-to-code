@@ -35,15 +35,32 @@ Objectif : **tester l'intérêt avant de construire plus**. Le plan est gratuit 
 Ajouter une démarche = ajouter une entrée dans `REGLES` (condition `si`, échéance `mois` relative
 au départ, texte, pièces, lien) puis un test.
 
-## Brancher la liste d'attente
+## Liste d'attente (Supabase)
 
-Dans `app.js`, renseigner `ENDPOINT_LISTE` avec une URL qui accepte un POST JSON `{ email, source }`
-(formulaire Formspree, liste Brevo via un petit webhook, ou une table Supabase). Tant qu'elle est vide,
-l'inscription reste dans le navigateur (mode démo). `source` vaut `apres-plan` ou `direct`, ce qui
-permet de mesurer le taux de conversion plan → réservation.
+L'inscription passe par l'API REST de Supabase (`liste.js`), avec la clé **publique** du projet.
+La base n'autorise avec cette clé que l'ajout d'une adresse : ni lecture, ni modification, ni suppression
+(RLS + droits limités aux colonnes `email` et `source`). Une adresse déjà inscrite répond comme un succès,
+pour ne pas révéler qui est sur la liste. Un champ piège invisible écarte les robots simples.
 
-Avant de collecter de vrais e-mails : mentions légales, politique de confidentialité, et vérifier
-le nom « Jalon » (marque INPI, domaine), qui n'est qu'un nom de travail.
+Mise en route :
+
+1. Créer un projet Supabase (région Paris, `eu-west-3`, cohérent avec la politique de confidentialité).
+2. Appliquer `supabase/migrations/20261205000000_liste_attente.sql` (éditeur SQL ou `supabase db push`).
+3. Copier l'URL du projet et la clé `sb_publishable_…` dans `config.js`. **Jamais** la clé secrète.
+
+Tant que `config.js` est vide, l'inscription reste dans le navigateur (mode démo).
+La colonne `source` (`apres-plan` ou `direct`) donne le taux de conversion plan → réservation :
+
+```sql
+select source, count(*) from liste_attente where desinscrit_le is null group by source;
+```
+
+## Avant de collecter de vrais e-mails
+
+- Compléter les champs **surlignés en jaune** dans `mentions-legales.html` et `confidentialite.html`
+  (nom, adresse, SIREN, e-mail de contact).
+- Vérifier le nom « Jalon » (marque INPI, domaine) : c'est un nom de travail.
+- Les polices sont hébergées sur le site (`polices/`) : aucun visiteur n'est envoyé chez Google.
 
 ## Lancer en local
 

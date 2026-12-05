@@ -1,4 +1,7 @@
 /* Jalon : papier chaud, encre vert sapin, accent ocre. */
+/* Polices hébergées ici (licence SIL OFL, voir polices/LICENCES.md) : aucun appel à Google. */
+@font-face { font-family: "Newsreader"; src: url("polices/newsreader-latin.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Public Sans"; src: url("polices/public-sans-latin.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
 :root {
   --papier: #F6F1E7;
   --papier-2: #EDE5D5;
@@ -53,7 +56,7 @@ a { color: var(--sapin-2); }
 /* ---------- En-tête ---------- */
 .entete { position: sticky; top: 0; z-index: 5; background: rgba(246, 241, 231, .92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--bord); }
 .entete__inner { display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 16px; }
-.marque { display: flex; align-items: center; gap: 10px; color: var(--sapin); font: 600 1.35rem var(--serif); text-decoration: none; }
+.marque { display: flex; align-items: center; gap: 10px; color: var(--sapin); font: 500 1.35rem var(--serif); text-decoration: none; }
 .marque__logo { width: 30px; height: 30px; }
 .entete nav { display: flex; align-items: center; gap: 22px; }
 .entete nav a:not(.bouton) { color: var(--encre-2); text-decoration: none; font-size: .95rem; }
@@ -195,3 +198,16 @@ a { color: var(--sapin-2); }
   .pieces { position: static; }
   .tache { break-inside: avoid; }
 }
+
+/* ---------- Pages légales ---------- */
+.legal { padding: 64px 0 88px; }
+.legal h1 { font-size: clamp(2rem, 4vw, 2.8rem); }
+.legal h2 { font-size: 1.4rem; margin-top: 2em; }
+.legal p, .legal li { color: var(--encre-2); }
+.legal ul { padding-left: 20px; }
+.legal table { width: 100%; border-collapse: collapse; font-size: .95rem; margin: 1em 0; }
+.legal th, .legal td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--bord); }
+.legal th { color: var(--encre); font-weight: 600; }
+.a-completer { background: #FCE9A8; color: #5A4500; padding: 0 4px; border-radius: 4px; font-weight: 600; }
+.pied a { color: inherit; }
+.piege { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }

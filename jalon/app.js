@@ -1,10 +1,8 @@
 /* Jalon : questionnaire, affichage du plan, liste d'attente.
    Les réponses restent dans le navigateur (localStorage). */
 import { genererPlan, versIcs, PHASES, STATUTS } from "./regles.js";
-
-/* Adresse qui reçoit les inscriptions à la liste d'attente (POST JSON { email, source }).
-   Vide : l'inscription est seulement gardée dans ce navigateur (mode démo). Voir README. */
-const ENDPOINT_LISTE = "";
+import { inscrire, EMAIL_VALIDE } from "./liste.js";
+import { SUPABASE_URL, SUPABASE_CLE_PUBLIQUE } from "./config.js";
 
 const CLE_REPONSES = "jalon.reponses";
 const CLE_FAIT = "jalon.fait";
@@ -220,7 +218,7 @@ formListe.addEventListener("submit", async (ev) => {
   ev.preventDefault();
   const erreur = $('[data-erreur="liste"]');
   const email = formListe.email.value.trim();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (!EMAIL_VALIDE.test(email)) {
     erreur.textContent = "Vérifiez votre adresse e-mail.";
     erreur.hidden = false;
     formListe.email.focus();
@@ -236,15 +234,13 @@ formListe.addEventListener("submit", async (ev) => {
   bouton.disabled = true;
   try {
     const source = planCourant ? "apres-plan" : "direct";
-    if (ENDPOINT_LISTE) {
-      const rep = await fetch(ENDPOINT_LISTE, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ email, source }),
-      });
-      if (!rep.ok) throw new Error(String(rep.status));
-    } else {
-      ecrire(CLE_LISTE, [...lire(CLE_LISTE, []), { email, source, date: new Date().toISOString() }]);
+    // Champ piège invisible : rempli, c'est un robot. On fait comme si tout allait bien.
+    if (!formListe.site.value) {
+      if (SUPABASE_URL && SUPABASE_CLE_PUBLIQUE) {
+        await inscrire({ email, source }, { url: SUPABASE_URL, cle: SUPABASE_CLE_PUBLIQUE });
+      } else {
+        ecrire(CLE_LISTE, [...lire(CLE_LISTE, []), { email, source, date: new Date().toISOString() }]);
+      }
     }
     formListe.hidden = true;
     $(".tarif__merci").hidden = false;

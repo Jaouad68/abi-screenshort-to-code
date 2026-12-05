@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test outils/tester-regles.mjs"
+    "test": "node --test outils/tester-*.mjs"
   }
 }
