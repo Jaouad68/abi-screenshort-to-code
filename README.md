@@ -1,15 +1,15 @@
 # Lumen · Première
 
-Application web (PWA) qui couvre le programme de la classe de Première générale.
+Application web (PWA) qui couvre le programme de la classe de Première générale, pour un élève qui suit les spécialités Mathématiques, Physique-chimie et LLCER anglais.
 
 ## Contenu
 
-- **Tronc commun** : français, histoire, géographie, EMC, langues vivantes, EPS, enseignement scientifique, mathématiques (enseignement spécifique).
-- **Les 13 spécialités de la voie générale** : mathématiques, physique-chimie, SVT, SES, HGGSP, HLP, NSI, sciences de l'ingénieur, LLCER, LLCA, arts, biologie-écologie, EPPCS.
+- **Tronc commun** : français, histoire, géographie, EMC, langues vivantes, EPS, enseignement scientifique.
+- **Spécialités** : mathématiques, physique-chimie, LLCER anglais.
 - Chaque chapitre propose un cours, des exemples résolus, des exercices corrigés (avec un niveau de difficulté), un quiz et des fiches mémo.
 - **Épreuves anticipées** :
   - Français : format, 6 fiches méthode, œuvres au programme 2026-2027, préparation de l'oral, 5 sujets d'écrit corrigés.
-  - Mathématiques : format, une banque de 42 automatismes avec un QCM chronométré (12 questions, 20 min, note sur 6), 3 sujets complets corrigés (avec et sans spécialité).
+  - Mathématiques : format, une banque de 42 automatismes avec un QCM chronométré (12 questions, 20 min, note sur 6), 2 sujets complets corrigés (spécialité maths).
 - Recherche plein texte, suivi de progression, série de jours, thème clair et sombre, impression, mode hors ligne.
 
 ## Lancer

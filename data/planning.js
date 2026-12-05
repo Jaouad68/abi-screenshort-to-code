@@ -19,8 +19,7 @@
   const ETAPES_MA = ["les verbes de consigne (étape 2)", "écrire la formule avant de remplacer (étape 4)", "la phrase de conclusion (étape 7)", "« Montrer que » (exemple)", "admettre et continuer (étape 8)"];
 
   function mathsProfil(p) {
-    if ((p.specs || []).includes("maths")) return { sid: "maths", sujets: ["ma-spe-a", "ma-spe-b"], label: "spécialité maths" };
-    return { sid: "maths-tc", sujets: ["ma-tc"], label: "sans spécialité maths" };
+    return { sid: "maths", sujets: ["ma-spe-a", "ma-spe-b"], label: "spécialité maths" };
   }
 
   function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
@@ -36,7 +35,7 @@
     // Autres spécialités (hors maths) : une tâche par semaine qui parcourt leurs chapitres.
     const autres = (p.specs || []).filter((id) => id !== "maths").map((id) => P1.get(id)).filter(Boolean);
     const speTask = (w, jour, offset = 0) => autres.map((sp) => {
-      const list = sp.chapters.filter((c) => c.id !== "llcer-autres");
+      const list = sp.chapters;
       const c = list[(w + offset) % list.length];
       return t(jour, `${sp.short} : cours puis quiz « ${c.t} »`, "30 min", `#/c/${sp.id}/${c.id}`, "sp");
     });

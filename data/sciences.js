@@ -1,4 +1,4 @@
-// Physique-chimie, SVT (spécialités) et Enseignement scientifique (tronc commun, voie générale).
+// Physique-chimie (spécialité) et Enseignement scientifique (tronc commun, voie générale).
 P1.add({
   id: "pc", name: "Physique-chimie", short: "Physique-chimie", group: "spe", color: ["#ff9f0a", "#ff375f"], glyph: "⚛", horaire: "4 h / semaine",
   desc: "Quatre thèmes : constitution et transformations de la matière, mouvement et interactions, l'énergie (conversions et transferts), ondes et signaux.",
@@ -58,33 +58,6 @@ P1.add({
   ],
 });
 
-P1.add({
-  id: "svt", name: "Sciences de la vie et de la Terre", short: "SVT", group: "spe", color: ["#30d158", "#00a86b"], glyph: "ADN", horaire: "4 h / semaine",
-  desc: "La Terre, la vie et l'organisation du vivant (génétique, expression du patrimoine génétique, dynamique de la lithosphère), enjeux contemporains (écosystèmes et services environnementaux), corps humain et santé (immunité, variation génétique et santé).",
-  chapters: [
-    { id: "replication", t: "Divisions cellulaires et réplication de l'ADN", d: "Mitose, méiose, réplication semi-conservative.",
-      cours: [["Le cycle cellulaire", `<p>Le cycle alterne interphase (G1, S, G2) et mitose. Pendant la phase <b>S</b>, l'ADN se réplique : chaque chromosome passe à deux chromatides.</p>${DEF("Réplication semi-conservative", `<p>Chaque brin sert de modèle ; l'ADN polymérase assemble des nucléotides complémentaires (A-T, C-G). Chaque molécule fille contient un brin ancien et un brin neuf (expérience de Meselson et Stahl).</p>`)}<p><b>Mitose</b> : prophase, métaphase, anaphase, télophase. Elle produit deux cellules génétiquement identiques (clones).</p>`]],
-      exo: [[`Pourquoi parle-t-on de réplication semi-conservative ?`, `<p>Parce que chaque double hélice fille conserve un brin de la molécule mère et un brin nouvellement synthétisé.</p>`, 1]],
-      qcm: [["La réplication a lieu pendant :", ["la phase S", "la mitose", "la phase G1", "la cytocinèse"], 0, "S pour synthèse."], ["A s'apparie avec :", ["T", "C", "G", "U"], 0, "Dans l'ADN, A-T et C-G."]] },
-    { id: "mutations", t: "Mutations et réparation de l'ADN", d: "Erreurs de réplication, agents mutagènes, conséquences.",
-      cours: [["Mutations", `<p>Une mutation est une modification de la séquence de l'ADN : substitution, insertion, délétion. Elle peut être spontanée (erreur de l'ADN polymérase) ou induite par un agent mutagène (UV, rayons X, certaines molécules du tabac). Des systèmes de réparation corrigent la plupart des erreurs.</p><p>Une mutation dans une cellule germinale est transmissible à la descendance ; dans une cellule somatique, elle forme un clone (ex. : cancer). Les mutations sont la source de nouveaux allèles, donc de la biodiversité.</p>`]],
-      qcm: [["Les UV sont :", ["un agent mutagène", "une enzyme", "un allèle", "un nucléotide"], 0, "Ils créent des dimères de thymine."]] },
-    { id: "expression", t: "Expression du patrimoine génétique", d: "Transcription, traduction, code génétique, phénotypes.",
-      cours: [["De l'ADN à la protéine", `<ol><li><b>Transcription</b> (noyau) : un gène est copié en ARN pré-messager par l'ARN polymérase (U remplace T), puis maturé (épissage) en ARNm.</li><li><b>Traduction</b> (cytoplasme, ribosomes) : chaque codon (3 nucléotides) code un acide aminé selon le <b>code génétique</b>, universel et redondant. Codon initiateur AUG, codons stop.</li></ol><p>Le phénotype se définit à différentes échelles (macroscopique, cellulaire, moléculaire) et dépend du génotype et de l'environnement. Les enzymes sont des protéines catalysant des réactions spécifiques.</p>`]],
-      exo: [[`Quel est l'ARNm transcrit à partir du brin transcrit 3′-TACGGA-5′ ?`, `<p>5′-AUGCCU-3′ (complémentarité, U à la place de T). Il commence par AUG (méthionine).</p>`, 2]],
-      qcm: [["L'épissage :", ["élimine les introns", "copie l'ADN", "assemble les acides aminés", "réplique l'ARN"], 0, "Il produit l'ARNm mature."], ["Un codon comporte :", ["3 nucléotides", "2 nucléotides", "1 acide aminé", "4 bases"], 0, "Triplet."]] },
-    { id: "lithosphere", t: "Dynamique interne de la Terre", d: "Structure du globe, sismologie, lithosphère et asthénosphère, expansion océanique.",
-      cours: [["Structure et dynamique", `<p>Les ondes sismiques (P et S) révèlent des discontinuités : Moho (croûte / manteau), Gutenberg (manteau / noyau, les ondes S ne traversent pas le noyau externe liquide), Lehmann (noyau externe / interne).</p><p>La <b>lithosphère</b> rigide (croûte + manteau supérieur) repose sur l'<b>asthénosphère</b> ductile. Les plaques divergent au niveau des dorsales (création de croûte océanique, anomalies magnétiques symétriques) et convergent au niveau des zones de subduction. Le moteur : convection mantellique et traction de la plaque plongeante.</p>`]],
-      qcm: [["Les ondes S ne traversent pas :", ["le noyau externe", "la croûte", "le manteau", "la lithosphère"], 0, "Il est liquide."], ["La croûte océanique se forme :", ["aux dorsales", "aux fosses", "dans les chaînes de montagnes", "au noyau"], 0, "Remontée de magma."]] },
-    { id: "ecosystemes", t: "Écosystèmes et services environnementaux", d: "Interactions, dynamique, services rendus, gestion durable.",
-      cours: [["Écosystèmes", `<p>Un écosystème = biotope + biocénose. Interactions : compétition, prédation, parasitisme, symbiose, mutualisme. Flux de matière et d'énergie le long des réseaux trophiques. Les écosystèmes rendent des <b>services</b> : approvisionnement (bois, nourriture), régulation (pollinisation, épuration de l'eau, stockage de carbone), culturels. L'agroécologie et la gestion durable visent à les préserver.</p>`]],
-      qcm: [["La pollinisation par les abeilles est un service :", ["de régulation", "d'approvisionnement", "culturel", "industriel"], 0, "Elle régule la reproduction des plantes cultivées."]] },
-    { id: "immunite", t: "Le système immunitaire", d: "Immunité innée, adaptative, vaccination.",
-      cours: [["Deux réponses complémentaires", `<ul><li><b>Immunité innée</b> : immédiate, non spécifique. Réaction inflammatoire (rougeur, chaleur, gonflement, douleur), phagocytose par les macrophages et granulocytes.</li><li><b>Immunité adaptative</b> : plus lente, spécifique. Lymphocytes B → plasmocytes sécrétant des <b>anticorps</b> ; lymphocytes T CD8 → cytotoxiques détruisant les cellules infectées ; lymphocytes T CD4 → coordination. Formation de <b>cellules mémoire</b>.</li><li><b>Vaccination</b> : injection d'un antigène inoffensif pour créer une mémoire immunitaire ; réponse secondaire plus rapide et plus forte. Immunité collective.</li></ul>`]],
-      exo: [[`Pourquoi le rappel d'un vaccin est-il utile ?`, `<p>Il réactive les cellules mémoire et provoque une réponse secondaire plus intense, ce qui augmente et prolonge la protection.</p>`, 1]],
-      qcm: [["Les anticorps sont produits par :", ["les plasmocytes", "les macrophages", "les globules rouges", "les LT CD8"], 0, "LB différenciés."], ["La réaction inflammatoire relève de :", ["l'immunité innée", "l'immunité adaptative", "la vaccination", "la mémoire"], 0, "Réponse immédiate."]] },
-  ],
-});
 
 P1.add({
   id: "ens-sci", name: "Enseignement scientifique", short: "Ens. scientifique", group: "commun", voie: "generale", color: ["#32ade6", "#30d158"], glyph: "✦", horaire: "2 h / semaine",

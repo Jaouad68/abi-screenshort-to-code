@@ -1,4 +1,4 @@
-// Mathématiques : spécialité (voie générale) et enseignement spécifique (tronc commun).
+// Mathématiques : spécialité.
 P1.add({
   id: "maths", name: "Mathématiques", short: "Maths", group: "spe", color: ["#5e5ce6", "#0a84ff"], glyph: "∑", horaire: "4 h / semaine",
   desc: "Programme de spécialité de Première générale : algèbre (suites, second degré), analyse (dérivation, exponentielle, trigonométrie), géométrie (produit scalaire, géométrie repérée), probabilités et algorithmique en Python.",
@@ -263,22 +263,3 @@ def simulation(N):
   ],
 });
 
-P1.add({
-  id: "maths-tc", name: "Mathématiques (tronc commun)", short: "Maths TC", group: "commun", voie: "generale", color: ["#64d2ff", "#0a84ff"], glyph: "π", horaire: "1 h 30 / semaine",
-  desc: "Enseignement de mathématiques spécifique pour les élèves qui n'ont pas pris la spécialité. Il prépare l'épreuve anticipée de mathématiques : automatismes, proportions et pourcentages, fonctions, statistiques et probabilités.",
-  chapters: [
-    { id: "pourcentages", t: "Proportions et évolutions", d: "Taux, coefficient multiplicateur, évolutions successives et réciproques.",
-      cours: [["L'essentiel", `<ul><li>Proportion : ${F("p = partie / total")}. Proportion de proportion : on multiplie.</li><li>Évolution de t % : coefficient ${F("CM = 1 + t/100")}. Taux : ${F("t = (V<sub>A</sub> − V<sub>D</sub>) / V<sub>D</sub>")}.</li><li>Évolutions successives : on <b>multiplie</b> les coefficients (on n'ajoute pas les taux).</li><li>Évolution réciproque : coefficient ${F("1/CM")}.</li></ul>`]],
-      ex: [[`Un prix augmente de 20 % puis baisse de 20 %. Évolution globale ?`, `<p>${F("1,2 × 0,8 = 0,96")} : baisse de 4 %.</p>`]],
-      exo: [[`Quelle baisse compense une hausse de 25 % ?`, `<p>${F("1/1,25 = 0,8")} : une baisse de 20 %.</p>`, 2], [`30 % des élèves sont internes et 40 % des internes sont en Première. Proportion d'internes de Première parmi tous les élèves ?`, `<p>${F("0,3 × 0,4 = 0,12")}, soit 12 %.</p>`, 1]],
-      qcm: [[`Passer de 80 à 100 correspond à une hausse de :`, ["25 %", "20 %", "80 %", "125 %"], 0, "(100 − 80)/80 = 0,25."], [`Deux hausses de 10 % successives font :`, ["+21 %", "+20 %", "+11 %", "+100 %"], 0, "1,1² = 1,21."]] },
-    { id: "fonctions-tc", t: "Fonctions et représentations", d: "Lecture graphique, fonctions affines, carré, inverse, second degré simple.",
-      cours: [["Notions clés", `<ul><li>Image : ${F("f(a)")} se lit en ordonnée. Antécédent : on part de l'ordonnée.</li><li>Fonction affine ${F("f(x) = mx + p")} : droite de coefficient directeur m et d'ordonnée à l'origine p. ${F("m = (y<sub>B</sub> − y<sub>A</sub>)/(x<sub>B</sub> − x<sub>A</sub>)")}.</li><li>Fonctions de référence : carré (parabole, décroissante puis croissante), inverse (hyperbole), racine carrée, cube.</li><li>Tableau de signes d'un produit de facteurs affines.</li></ul>`]],
-      exo: [[`Déterminer la fonction affine f telle que f(1) = 3 et f(4) = 9.`, `<p>${F("m = (9 − 3)/(4 − 1) = 2")}, ${F("p = 3 − 2 = 1")} : ${F("f(x) = 2x + 1")}.</p>`, 1]],
-      qcm: [[`La droite y = −3x + 2 est :`, ["décroissante", "croissante", "horizontale", "passe par l'origine"], 0, "Coefficient directeur négatif."]] },
-    { id: "stats-proba-tc", t: "Statistiques et probabilités", d: "Indicateurs, tableaux croisés, probabilités conditionnelles en fréquences.",
-      cours: [["L'essentiel", `<ul><li>Moyenne, médiane, quartiles, écart interquartile.</li><li>Tableau croisé d'effectifs : fréquences marginales et conditionnelles.</li><li>Probabilité conditionnelle ${F("P<sub>A</sub>(B)")} lue dans un tableau ou un arbre.</li><li>Simulation et fluctuation d'échantillonnage.</li></ul>`]],
-      exo: [[`Sur 200 élèves, 120 font du sport dont 45 en club. Probabilité qu'un sportif soit en club ?`, `<p>${F("45/120 = 0,375")}.</p>`, 1]],
-      qcm: [[`La médiane de 3, 7, 8, 10, 15 est :`, ["8", "7", "8,6", "10"], 0, "Valeur centrale de la série ordonnée."]] },
-  ],
-});
