@@ -1,4 +1,4 @@
-// Histoire-géographie, EMC, langues vivantes, EPS (tronc commun) ; SES, HGGSP, HLP (spécialités).
+// Histoire-géographie, EMC, langues vivantes, EPS (tronc commun).
 P1.add({
   id: "histoire", name: "Histoire", short: "Histoire", group: "commun", color: ["#bf5af2", "#5e5ce6"], glyph: "⌛", horaire: "1 h 30 / semaine",
   desc: "« Nations, empires, nationalités (de 1789 aux lendemains de la Première Guerre mondiale) ».",
@@ -65,57 +65,5 @@ P1.add({
   ],
 });
 
-P1.add({
-  id: "ses", name: "Sciences économiques et sociales", short: "SES", group: "spe", color: ["#ff9f0a", "#ff6b00"], glyph: "€", horaire: "4 h / semaine",
-  desc: "Science économique, sociologie et science politique, regards croisés. Raisonner sur des données (taux de variation, coefficients multiplicateurs, indices, élasticités) et argumenter.",
-  chapters: [
-    { id: "marche", t: "Comment un marché concurrentiel fonctionne-t-il ?", d: "Offre, demande, prix d'équilibre, surplus.",
-      cours: [["Offre et demande", `<p>La <b>demande</b> diminue quand le prix augmente, l'<b>offre</b> augmente avec le prix. Le prix d'équilibre égalise les quantités offertes et demandées. Un choc (hausse des revenus, coût des matières premières) déplace les courbes.</p>${DEF("Élasticité-prix de la demande", `<p>${F("e = (variation en % de la quantité) / (variation en % du prix)")}. Si |e| &gt; 1, demande élastique.</p>`)}<p>Le marché concurrentiel suppose atomicité, homogénéité des produits, transparence, libre entrée. Les gains à l'échange se mesurent par les surplus du consommateur et du producteur.</p>`]],
-      exo: [[`Le prix augmente de 10 % et la quantité demandée baisse de 20 %. Élasticité ?`, `<p>${F("e = −20 / 10 = −2")} : demande élastique, les consommateurs réagissent fortement au prix.</p>`, 1]],
-      qcm: [["Si le prix du pétrole augmente, la courbe d'offre de carburant :", ["se déplace vers la gauche", "se déplace vers la droite", "ne bouge pas", "devient verticale"], 0, "Hausse des coûts de production."], ["Un taux de variation de +25 % correspond à un coefficient multiplicateur de :", ["1,25", "0,25", "25", "0,75"], 0, "1 + 25/100."]] },
-    { id: "defaillances", t: "Quelles sont les principales défaillances du marché ?", d: "Pouvoir de marché, externalités, biens communs, asymétries d'information.",
-      cours: [["L'essentiel", `<ul><li><b>Pouvoir de marché</b> : monopole, oligopole, ententes ; rôle de l'Autorité de la concurrence.</li><li><b>Externalités</b> : positives (éducation) ou négatives (pollution). Réponses : taxe pigouvienne, normes, marchés de quotas.</li><li><b>Biens collectifs</b> (non rivaux, non excluables) et passager clandestin ; <b>biens communs</b> et tragédie des communs.</li><li><b>Asymétries d'information</b> : sélection adverse (marché des voitures d'occasion d'Akerlof), aléa moral.</li></ul>`]],
-      qcm: [["Un phare est un exemple de :", ["bien collectif", "bien privé", "bien commun", "bien de club"], 0, "Non rival et non excluable."]] },
-    { id: "monnaie", t: "Comment les agents économiques se financent-ils ?", d: "Financement interne, externe, monnaie, création monétaire.",
-      cours: [["L'essentiel", `<p>Autofinancement, financement externe intermédié (crédit bancaire) ou direct (marchés financiers : actions, obligations). Taux d'intérêt = prix du crédit. La monnaie a trois fonctions : unité de compte, intermédiaire des échanges, réserve de valeur. Les <b>banques commerciales créent la monnaie</b> en accordant des crédits (« les crédits font les dépôts »), sous le contrôle de la banque centrale (BCE).</p>`]],
-      qcm: [["Quand une banque accorde un crédit :", ["elle crée de la monnaie", "elle détruit de la monnaie", "elle imprime des billets", "elle prête l'épargne de ses clients uniquement"], 0, "Création monétaire scripturale."]] },
-    { id: "socialisation", t: "Comment la socialisation contribue-t-elle à expliquer les différences de comportement ?", d: "Instances, socialisation primaire et secondaire, genre, milieu social.",
-      cours: [["L'essentiel", `<p>La socialisation est le processus d'apprentissage des normes et valeurs. <b>Primaire</b> (enfance : famille, école, pairs, médias) et <b>secondaire</b> (adulte : travail, couple, associations). Elle est différenciée selon le milieu social et le genre, ce qui explique en partie la diversité des goûts et des pratiques (Bourdieu, habitus).</p>`]],
-      qcm: [["La socialisation secondaire concerne surtout :", ["l'âge adulte", "la petite enfance", "uniquement l'école", "les animaux"], 0, "Elle prolonge ou transforme la socialisation primaire."]] },
-    { id: "liens", t: "Liens sociaux, déviance et opinion publique", d: "Sociologie et science politique.",
-      cours: [["L'essentiel", `<ul><li>Liens sociaux : familiaux, électifs, de participation, de citoyenneté (Paugam) ; individualisation, numérique.</li><li>Déviance : transgression d'une norme ; délinquance = déviance à la loi. Approche interactionniste, étiquetage (Becker, <i>Outsiders</i>).</li><li>Opinion publique : sondages (échantillon représentatif, marge d'erreur), débats sur leur fiabilité.</li><li>Vote : participation, abstention, déterminants sociaux, vote sur enjeux, volatilité.</li></ul>`]],
-      qcm: [["Howard Becker est associé à la théorie de :", ["l'étiquetage", "la main invisible", "la lutte des classes", "la destruction créatrice"], 0, "La déviance comme construction sociale."]] },
-  ],
-});
 
-P1.add({
-  id: "hggsp", name: "Histoire-géographie, géopolitique et sciences politiques", short: "HGGSP", group: "spe", color: ["#5e5ce6", "#bf5af2"], glyph: "🌐", horaire: "4 h / semaine",
-  desc: "Cinq thèmes en Première : démocratie, puissances internationales, frontières, information, relations entre États et religions. Chaque thème : introduction, deux axes, un objet de travail conclusif.",
-  chapters: [
-    { id: "democratie", t: "Comprendre un régime politique : la démocratie", d: "Démocratie antique et moderne, avancées et reculs.",
-      cours: [["L'essentiel", `<ul><li>Athènes (Ve siècle av. J.-C.) : démocratie directe, citoyenneté restreinte, tirage au sort.</li><li>Démocraties libérales modernes : représentation, séparation des pouvoirs (Montesquieu), libertés.</li><li>Avancées et reculs : transitions (Espagne, Portugal), crises, régimes illibéraux.</li><li>Objet conclusif : la construction européenne, entre démocratie et déficit démocratique.</li></ul>`]],
-      qcm: [["À Athènes, étaient exclus de la citoyenneté :", ["femmes, esclaves et métèques", "les paysans", "les marins", "les soldats"], 0, "Citoyenneté restreinte."]] },
-    { id: "puissances", t: "Analyser les dynamiques des puissances internationales", d: "Hard power, soft power, Chine, Russie, États-Unis, Inde.",
-      cours: [["L'essentiel", `<p>La puissance combine <b>hard power</b> (militaire, économique) et <b>soft power</b> (influence culturelle, Joseph Nye). Formes d'affirmation : la Russie (puissance militaire et énergétique), la Chine (puissance économique, nouvelles routes de la soie), l'Inde, les États-Unis. Objet conclusif : la Chine, à la conquête de la puissance.</p>`]],
-      qcm: [["Le concept de soft power est de :", ["Joseph Nye", "Clausewitz", "Raymond Aron", "Huntington"], 0, "Années 1990."]] },
-    { id: "frontieres", t: "Étudier les divisions politiques du monde : les frontières", d: "Tracés, fonctions, frontières ouvertes et fermées.",
-      cours: [["L'essentiel", `<p>Une frontière délimite une souveraineté ; elle peut être naturelle ou artificielle, ouverte (espace Schengen) ou fermée (murs : Mexique / États-Unis). Frontières maritimes (ZEE), frontières en conflit (Cachemire). Objet conclusif : les frontières internes et externes de l'Union européenne.</p>`]] },
-    { id: "information", t: "S'informer : un regard critique sur les sources et modes de communication", d: "Médias, révolutions de l'information, réseaux sociaux.",
-      cours: [["L'essentiel", `<p>Révolutions de l'imprimerie, de la presse, de la radio-télévision, d'Internet. Liberté de la presse (1881), propagande, fake news, bulles de filtres, vérification des faits. Objet conclusif : l'information à l'heure d'Internet.</p>`]] },
-    { id: "religions", t: "Analyser les relations entre États et religions", d: "Pouvoirs politiques et religieux, laïcité, États-Unis.",
-      cours: [["L'essentiel", `<p>États théocratiques, religion d'État, séparation (laïcité française de 1905), États-Unis (« One Nation under God », liberté religieuse). Objet conclusif : religion et politique aux États-Unis.</p>`]] },
-  ],
-});
 
-P1.add({
-  id: "hlp", name: "Humanités, littérature et philosophie", short: "HLP", group: "spe", color: ["#a2845e", "#ff9f0a"], glyph: "✒", horaire: "4 h / semaine",
-  desc: "Deux semestres : « Les pouvoirs de la parole » (de l'Antiquité à l'âge classique) et « Les représentations du monde » (Renaissance, âge classique, Lumières). Approche croisée littérature et philosophie.",
-  chapters: [
-    { id: "parole", t: "Les pouvoirs de la parole", d: "L'art de la parole, l'autorité de la parole, les séductions de la parole.",
-      cours: [["L'essentiel", `<ul><li><b>Art de la parole</b> : rhétorique antique (Aristote : ethos, pathos, logos ; Cicéron, Quintilien).</li><li><b>Autorité de la parole</b> : Platon contre les sophistes (<i>Gorgias</i>), parole politique et religieuse, éloquence de la chaire (Bossuet).</li><li><b>Séductions de la parole</b> : la parole amoureuse, la flatterie (La Fontaine, « Le Corbeau et le Renard »), la manipulation.</li></ul>`]],
-      qcm: [["Pour Aristote, l'ethos désigne :", ["l'image que l'orateur donne de lui", "l'émotion du public", "la logique de l'argument", "le style"], 0, "Les trois preuves : ethos, pathos, logos."]] },
-    { id: "monde", t: "Les représentations du monde", d: "Découverte du monde et pluralité des cultures, décrire et figurer, l'homme et l'animal.",
-      cours: [["L'essentiel", `<ul><li>Découverte du Nouveau Monde : Montaigne, « Des cannibales » (« chacun appelle barbarie ce qui n'est pas de son usage »), Las Casas, Léry.</li><li>Décrire, figurer, imaginer : la science nouvelle (Galilée, Descartes), l'utopie (More).</li><li>L'homme et l'animal : animal-machine de Descartes, critique de La Fontaine et Montaigne, Rousseau.</li></ul>`]],
-      qcm: [["« Des cannibales » est un chapitre des Essais de :", ["Montaigne", "Descartes", "Pascal", "Voltaire"], 0, "Livre I, chapitre 31."]] },
-  ],
-});

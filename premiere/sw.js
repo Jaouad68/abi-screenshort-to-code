@@ -1,5 +1,5 @@
 // Service worker : tout le contenu est local, l'app fonctionne entièrement hors ligne.
-const CACHE = "lumen-v4";
+const CACHE = "lumen-v5";
 const SHELL = ["./", "index.html", "style.css", "app.js", "manifest.webmanifest", "icon.svg",
   "data/core.js", "data/maths.js", "data/francais.js", "data/sciences.js", "data/humanites.js",
   "data/specialites.js", "data/epreuves.js", "data/rediger.js", "data/planning.js"];

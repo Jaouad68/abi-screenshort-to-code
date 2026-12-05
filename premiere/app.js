@@ -31,8 +31,8 @@
   const defaults = { voie: null, specs: [], done: {}, scores: {}, recent: [], theme: "auto", days: [], checks: {}, plan: {} };
   let S;
   try { S = Object.assign({}, defaults, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch { S = Object.assign({}, defaults); }
-  // Lumen couvre uniquement la voie générale : un ancien profil « techno » est remis à zéro.
-  if (S.voie && S.voie !== "generale") { S.voie = null; S.specs = []; }
+  // Profil fixe : Première générale, spécialités Mathématiques, Physique-chimie et LLCER anglais.
+  S.voie = "generale"; S.specs = ["maths", "pc", "llcer"];
   delete S.serie;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* stockage indisponible */ } };
   const ss = { get: (k) => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch { /* indisponible */ } } };
@@ -59,7 +59,7 @@
     return Math.round((s.chapters.filter((c) => S.done[ck(s.id, c.id)]).length / n) * 100);
   }
   function mySubjects() {
-    const commun = byGroup("commun").filter((s) => !(s.id === "maths-tc" && S.specs.includes("maths")));
+    const commun = byGroup("commun");
     return [...commun, ...S.specs.map((id) => P1.get(id)).filter(Boolean)];
   }
   const totals = (() => {
@@ -143,7 +143,6 @@
           <div class="stat"><b>${totals.q + totals.ex}</b><span>questions et exercices</span></div>
         </div>
       </section>
-      ${!S.voie ? `<div class="card mt flex between"><div><b>Personnalise Lumen</b><div class="muted small">Choisis tes trois spécialités pour un accueil sur mesure.</div></div><button class="btn" data-act="onboard">Choisir</button></div>` : ""}
       ${homePlanCard()}
       ${recent.length ? `<h2 class="section">Reprendre</h2><div class="grid cols-2">${recent.map(({ s, c }) => `<a class="tile" href="#/c/${s.id}/${c.id}">${iconHTML(s)}<div class="meta"><div class="sub">${esc(s.name)}</div><div class="name">${esc(c.t)}</div></div><span class="chev">${I.chev}</span></a>`).join("")}</div>` : ""}
       <h2 class="section">Mes matières <a href="#/matieres">Tout voir</a></h2>
@@ -161,7 +160,7 @@
   function vMatieres() {
     const tabs = [["commun", "Tronc commun"], ["spe", "Spécialités"]];
     const body = `<div class="grid cols-3">${byGroup(matTab).map(tile).join("")}</div>`;
-    const intro = { commun: "Les enseignements suivis par tous les élèves de Première générale.", spe: "Tu choisis trois spécialités en Première (4 h chacune) et tu en gardes deux en Terminale." }[matTab];
+    const intro = { commun: "Les enseignements suivis par tous les élèves de Première générale.", spe: "Tes trois spécialités de Première (4 h chacune). En Terminale, tu en garderas deux." }[matTab];
     return `<div class="page"><p class="eyebrow">Programme officiel de Première générale</p><h1 class="large">Matières</h1><p class="subtitle">${intro}</p>
       <div class="segmented" role="tablist">${tabs.map(([k, l]) => `<button class="${k === matTab ? "on" : ""}" data-mt="${k}">${l}</button>`).join("")}</div>${body}</div>`;
   }
@@ -355,7 +354,7 @@
     const all = weeks.reduce((a, w) => a + w.tasks.length, 0), done = weeks.reduce((a, w) => a + weekDone(w), 0);
     const spes = S.specs.map((id) => P1.get(id)?.short || id).join(", ");
     return `<div class="page"><p class="eyebrow">Du 7 décembre aux épreuves de juin</p><h1 class="large">Planning de révisions</h1>
-      <p class="subtitle">Environ 30 minutes par jour, 27 semaines en 6 étapes. Chaque tâche ouvre directement le bon chapitre, le bon exercice ou le bon sujet. ${spes ? "Adapté à ton profil : " + esc(spes) + " (maths " + esc(weeks[0].maths) + ")." : `<a href="#" data-act="onboard">Indique tes spécialités</a> pour un planning sur mesure.`}</p>
+      <p class="subtitle">Environ 30 minutes par jour, 27 semaines en 6 étapes. Chaque tâche ouvre directement le bon chapitre, le bon exercice ou le bon sujet. Adapté à ton profil : ${esc(spes)}.</p>
       <div class="card"><div class="flex between"><b>${done} tâches faites sur ${all}</b><span class="muted small">${Math.round((done / all) * 100)} %</span></div><div class="progress" style="height:8px"><i style="width:${(done / all) * 100}%"></i></div>
         <div class="phases">${P1.planPhases.map((ph) => `<div style="flex:${ph.to - ph.from + 1};background:${ph.couleur}${cw.phase.id === ph.id ? "" : "55"}" title="${ph.nom}"></div>`).join("")}</div>
         <div class="phase-legend">${P1.planPhases.map((ph) => `<span><i style="background:${ph.couleur}"></i>${ph.nom}</span>`).join("")}</div></div>
@@ -401,7 +400,6 @@
         <a class="exam-card" style="background:linear-gradient(135deg,#30d158,#0a84ff)" href="#/quiz/tout"><div><h3>Quiz mélangé</h3><p>10 questions issues de toutes tes matières.</p></div><span class="btn white small" style="align-self:flex-start">Go</span></a>
       </div>
       <h2 class="section">Quiz par matière</h2><div class="grid cols-3">${mine.map((s) => `<a class="tile" href="#/quiz/${s.id}">${iconHTML(s)}<div class="meta"><div class="name">${esc(s.short || s.name)}</div><div class="sub">${s.chapters.reduce((a, c) => a + (c.qcm || []).length, 0)} questions</div></div><span class="chev">${I.chev}</span></a>`).join("")}</div>
-      <h2 class="section">Toutes les matières</h2><div class="grid cols-3">${subjects.filter((s) => !mine.includes(s)).map((s) => `<a class="tile" href="#/quiz/${s.id}">${iconHTML(s)}<div class="meta"><div class="name">${esc(s.short || s.name)}</div><div class="sub">${s.group === "spe" ? "Spécialité" : "Tronc commun"}</div></div><span class="chev">${I.chev}</span></a>`).join("")}</div>
     </div>`;
   }
 
@@ -440,7 +438,7 @@
     const mine = mySubjects();
     return `<div class="page"><h1 class="large">Profil</h1><p class="subtitle">Tes données restent sur cet appareil.</p>
       <div class="grid cols-2">
-        <div class="card"><p class="eyebrow">Mon parcours</p><dl class="kv"><dt>Voie</dt><dd>Générale</dd><dt>Spécialités</dt><dd>${S.specs.map((id) => esc(P1.get(id)?.short || id)).join(", ") || "Aucune"}</dd></dl><button class="btn mt" data-act="onboard">Modifier</button></div>
+        <div class="card"><p class="eyebrow">Mon parcours</p><dl class="kv"><dt>Voie</dt><dd>Générale</dd><dt>Spécialités</dt><dd>${S.specs.map((id) => esc(P1.get(id)?.short || id)).join(", ") || "Aucune"}</dd></dl></div>
         <div class="card"><p class="eyebrow">Apparence</p><div class="segmented" style="margin:6px 0 0">${[["auto", "Automatique"], ["light", "Clair"], ["dark", "Sombre"]].map(([k, l]) => `<button class="${S.theme === k ? "on" : ""}" data-set-theme="${k}">${l}</button>`).join("")}</div><p class="muted small">Lumen fonctionne aussi hors ligne et peut être ajoutée à l'écran d'accueil.</p></div>
       </div>
       <h2 class="section">Progression</h2>
@@ -449,19 +447,6 @@
       <h2 class="section">Données</h2><div class="flex"><button class="btn danger" data-act="reset">Réinitialiser ma progression</button></div>
       <p class="muted small mt">Contenu rédigé à partir des programmes officiels de Première (BO). Vérifie toujours les modalités d'examen de ton année auprès de ton établissement et sur education.gouv.fr.</p>
     </div>`;
-  }
-
-  function onboard() {
-    let specs = S.specs.slice();
-    const draw = (sh) => {
-      sh.innerHTML = `<h2 style="margin:0 0 4px;letter-spacing:-.02em">Ton parcours</h2><p class="muted">Première générale : Lumen adapte l'accueil, le menu et le planning à tes spécialités.</p>
-        <b>Choisis 3 spécialités</b> <span class="muted small">(${specs.length}/3)</span><div class="check-grid">${byGroup("spe").map((s) => `<button class="check ${specs.includes(s.id) ? "on" : ""}" data-s="${s.id}">${iconHTML(s, "mini-icon")}${esc(s.short || s.name)}</button>`).join("")}</div>
-        <div class="flex" style="justify-content:flex-end"><button class="btn secondary" id="cancel">Annuler</button><button class="btn" id="ok">Enregistrer</button></div>`;
-      sh.querySelectorAll("[data-s]").forEach((b) => b.onclick = () => { const id = b.dataset.s; if (specs.includes(id)) specs = specs.filter((x) => x !== id); else if (specs.length < 3) specs.push(id); else toast("Trois spécialités maximum"); draw(sh); });
-      $("#cancel", sh).onclick = closeSheet;
-      $("#ok", sh).onclick = () => { S.voie = "generale"; S.specs = specs; save(); closeSheet(); route(); toast("Parcours enregistré"); };
-    };
-    openSheet("", draw);
   }
 
   function notFound() { return `<div class="page empty"><h1>Page introuvable</h1><a class="btn" href="#/">Revenir à l'accueil</a></div>`; }
@@ -490,9 +475,8 @@
       case "rediger": html = vRediger(); nav = "rediger"; break;
       case "planning": html = vPlanning(); nav = "planning"; break;
       case "config": {
-        // Lien de configuration : #/config/generale/maths,pc,llcer
-        S.voie = "generale"; S.specs = (b || "").split(",").filter((id) => P1.get(id)?.group === "spe").slice(0, 3);
-        save(); ss.set("lumen.onb", "1"); location.replace("#/planning"); toast("Profil enregistré"); return;
+        // Ancien lien de configuration : le profil est désormais fixe.
+        location.replace("#/planning"); return;
       }
       default: html = notFound();
     }
@@ -520,7 +504,6 @@
     if (t.dataset.setTheme) { S.theme = t.dataset.setTheme; save(); applyTheme(); route(); return; }
     const act = t.dataset.act;
     if (act === "qa") t.closest(".qa").classList.toggle("open");
-    if (act === "onboard") { e.preventDefault(); onboard(); }
     if (act === "chkreset") { S.checks[redTab] = []; save(); const y = scrollY; route(); scrollTo(0, y); }
     if (act === "print") { document.querySelectorAll(".qa").forEach((q) => q.classList.add("open")); window.print(); }
     if (act === "flash") { const [, , sid, cid] = location.hash.split("/"); location.hash = `#/flash/${sid}/${cid}`; }
@@ -542,6 +525,5 @@
 
   applyTheme();
   route();
-  if (!S.voie && !ss.get("lumen.onb")) { ss.set("lumen.onb", "1"); setTimeout(onboard, 500); }
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
 })();
