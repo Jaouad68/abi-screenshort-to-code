@@ -1,4 +1,5 @@
 # Publie Lumen sur GitHub Pages à chaque mise à jour de la branche lumen-site.
+# Pour republier à la main : onglet Actions, « Publier Lumen », Run workflow.
 name: Publier Lumen
 on:
   push:
