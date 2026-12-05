@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jalon : votre plan de départ à la retraite, démarche par démarche</title>
+  <meta name="description" content="Répondez à 5 questions et obtenez la liste datée de toutes vos démarches de départ à la retraite : caisses, employeur, impôts, mutuelle, CAF. Gratuit, sans compte.">
+  <meta name="theme-color" content="#F6F1E7">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+
+  <header class="entete">
+    <div class="conteneur entete__inner">
+      <a class="marque" href="#" aria-label="Jalon, accueil">
+        <svg class="marque__logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="currentColor"/><path d="M9 22h14M12 22V12l4-3 4 3v10" fill="none" stroke="#F6F1E7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Jalon</span>
+      </a>
+      <nav aria-label="Navigation principale">
+        <a href="#comment">Comment ça marche</a>
+        <a href="#offre">L'offre</a>
+        <a href="#questions">Questions</a>
+        <a class="bouton bouton--petit" href="#questionnaire">Mon plan</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <!-- ============ ACCUEIL ============ -->
+    <section class="hero">
+      <div class="conteneur hero__grille">
+        <div>
+          <p class="surtitre">Pack retraite</p>
+          <h1>Partir à la retraite sans rien oublier.</h1>
+          <p class="hero__chapeau">Caisses, employeur, impôts, mutuelle, CAF : une vingtaine de démarches, chacune avec sa date. Répondez à 5 questions, Jalon vous donne la liste qui vous concerne, dans l'ordre, avec les échéances et les pièces à préparer.</p>
+          <div class="hero__actions">
+            <a class="bouton" href="#questionnaire">Obtenir mon plan gratuit</a>
+            <span class="hero__note">2 minutes · sans compte · rien n'est envoyé</span>
+          </div>
+        </div>
+        <figure class="apercu" aria-label="Exemple de plan">
+          <div class="apercu__tete"><span>Départ prévu</span><strong>1er septembre 2028</strong></div>
+          <ol class="apercu__liste">
+            <li class="fait"><span class="apercu__date">sept. 2026</span>Vérifier votre relevé de carrière</li>
+            <li class="fait"><span class="apercu__date">mars 2027</span>Estimer votre âge et votre montant</li>
+            <li><span class="apercu__date">mars 2028</span>Déposer votre demande en ligne</li>
+            <li><span class="apercu__date">juin 2028</span>Informer votre employeur par écrit</li>
+            <li><span class="apercu__date">fév. 2029</span>Maintien de la mutuelle d'entreprise</li>
+          </ol>
+          <figcaption>Exemple pour un salarié du privé</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="comment" class="bande">
+      <div class="conteneur">
+        <h2>Les services officiels expliquent chaque démarche. Personne ne vous dit lesquelles sont les vôtres, ni quand.</h2>
+        <ol class="etapes">
+          <li><span class="etapes__num">1</span><h3>Vous décrivez votre situation</h3><p>Date de départ, statut, enfants, mutuelle, épargne salariale… Cinq écrans, des cases à cocher.</p></li>
+          <li><span class="etapes__num">2</span><h3>Jalon calcule votre calendrier</h3><p>Chaque démarche reçoit sa date, calculée à partir de votre départ, et les pièces à réunir.</p></li>
+          <li><span class="etapes__num">3</span><h3>Vous faites les démarches vous-même</h3><p>Sur les sites officiels, gratuits, dont on vous donne le lien. Vous cochez au fur et à mesure.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ QUESTIONNAIRE ============ -->
+    <section id="questionnaire" class="questionnaire" aria-labelledby="q-titre">
+      <div class="conteneur conteneur--etroit">
+        <h2 id="q-titre">Votre plan de départ</h2>
+        <div class="progression" aria-hidden="true"><span class="progression__barre"></span></div>
+        <p class="progression__texte" aria-live="polite"></p>
+
+        <form id="formulaire" novalidate>
+          <fieldset class="etape" data-etape="1">
+            <legend>Quand pensez-vous partir&nbsp;?</legend>
+            <p class="aide">Une retraite commence toujours le 1er d'un mois. Pas encore décidé&nbsp;? Indiquez une date approximative, vous pourrez la changer.</p>
+            <label class="champ">
+              <span>Mois de départ envisagé</span>
+              <input type="month" name="depart" required>
+            </label>
+            <p class="erreur" data-erreur="depart" hidden>Indiquez un mois de départ.</p>
+          </fieldset>
+
+          <fieldset class="etape" data-etape="2" hidden>
+            <legend>Quelle est votre situation aujourd'hui&nbsp;?</legend>
+            <p class="aide">Si vous en avez plusieurs, choisissez votre activité principale.</p>
+            <div class="choix" data-choix="statut"></div>
+            <p class="erreur" data-erreur="statut" hidden>Choisissez une situation.</p>
+          </fieldset>
+
+          <fieldset class="etape" data-etape="3" hidden>
+            <legend>Depuis combien de temps êtes-vous chez votre employeur actuel&nbsp;?</legend>
+            <p class="aide">Cela détermine votre préavis et votre droit à une indemnité de départ.</p>
+            <div class="choix">
+              <label class="carte"><input type="radio" name="anciennete" value="0-2"><span>Moins de 2 ans</span></label>
+              <label class="carte"><input type="radio" name="anciennete" value="2-10"><span>De 2 à 10 ans</span></label>
+              <label class="carte"><input type="radio" name="anciennete" value="10+"><span>10 ans ou plus</span></label>
+            </div>
+            <p class="erreur" data-erreur="anciennete" hidden>Choisissez une durée.</p>
+          </fieldset>
+
+          <fieldset class="etape" data-etape="4" hidden>
+            <legend>Votre parcours</legend>
+            <p class="aide">Cochez ce qui vous concerne, rien si aucune case ne s'applique.</p>
+            <div class="choix">
+              <label class="carte"><input type="checkbox" name="debutJeune"><span>J'ai commencé à travailler avant 21 ans<small>y compris apprentissage, jobs d'été déclarés</small></span></label>
+              <label class="carte"><input type="checkbox" name="plusieursRegimes"><span>J'ai changé de statut au cours de ma carrière<small>salarié puis indépendant, public puis privé…</small></span></label>
+              <label class="carte"><input type="checkbox" name="etranger"><span>J'ai travaillé à l'étranger</span></label>
+              <label class="carte"><input type="checkbox" name="enfants"><span>J'ai eu ou élevé des enfants</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="etape" data-etape="5" hidden>
+            <legend>Votre situation actuelle</legend>
+            <p class="aide">Cochez ce qui vous concerne.</p>
+            <div class="choix">
+              <label class="carte"><input type="checkbox" name="mutuelleEntreprise"><span>J'ai une mutuelle par mon entreprise</span></label>
+              <label class="carte"><input type="checkbox" name="epargneSalariale"><span>J'ai de l'épargne salariale<small>PEE, PER collectif, intéressement placé</small></span></label>
+              <label class="carte"><input type="checkbox" name="aidesCaf"><span>Je touche une aide de la CAF<small>prime d'activité, aide au logement</small></span></label>
+              <label class="carte"><input type="checkbox" name="veuf"><span>Je suis veuf ou veuve</span></label>
+              <label class="carte"><input type="checkbox" name="continuerActivite"><span>J'aimerais continuer à travailler un peu</span></label>
+              <label class="carte"><input type="checkbox" name="partirEtranger"><span>Je compte vivre à l'étranger</span></label>
+            </div>
+          </fieldset>
+
+          <div class="navigation">
+            <button type="button" class="bouton bouton--discret" data-action="precedent" hidden>Retour</button>
+            <button type="submit" class="bouton" data-action="suivant">Continuer</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ============ PLAN ============ -->
+    <section id="plan" class="plan" hidden aria-labelledby="plan-titre" tabindex="-1">
+      <div class="conteneur">
+        <div class="plan__entete">
+          <div>
+            <p class="surtitre">Votre plan</p>
+            <h2 id="plan-titre"></h2>
+            <p class="plan__resume"></p>
+          </div>
+          <div class="plan__actions">
+            <button type="button" class="bouton" data-action="ics">Ajouter à mon agenda</button>
+            <button type="button" class="bouton bouton--discret" data-action="imprimer">Imprimer</button>
+            <button type="button" class="bouton bouton--discret" data-action="modifier">Modifier mes réponses</button>
+          </div>
+        </div>
+
+        <div class="alertes" role="status"></div>
+
+        <div class="plan__grille">
+          <div>
+            <div class="compteur">
+              <div class="compteur__barre"><span></span></div>
+              <p class="compteur__texte"></p>
+            </div>
+            <div class="frise"></div>
+          </div>
+          <aside class="pieces" aria-labelledby="pieces-titre">
+            <h3 id="pieces-titre">Pièces à rassembler</h3>
+            <ul></ul>
+            <p class="pieces__note">Scannez-les dans un même dossier : la demande en ligne vous les demandera en fichiers.</p>
+          </aside>
+        </div>
+
+        <p class="avertissement">Jalon donne des informations générales, issues des sites officiels, pour vous aider à vous organiser. Ce n'est pas un conseil juridique ou fiscal personnalisé. Les démarches elles-mêmes sont gratuites et se font sur les sites des organismes ; seule votre caisse peut confirmer vos droits.</p>
+      </div>
+    </section>
+
+    <!-- ============ OFFRE ============ -->
+    <section id="offre" class="offre">
+      <div class="conteneur offre__grille">
+        <div>
+          <p class="surtitre">Bientôt</p>
+          <h2>Le Pack retraite complet</h2>
+          <p>Le plan restera gratuit. Le Pack ajoute ce qui fait gagner du temps pendant les deux ans qui précèdent le départ.</p>
+          <ul class="avantages">
+            <li><strong>Rappels par e-mail</strong> quinze jours avant chaque échéance de votre plan.</li>
+            <li><strong>Lettres prêtes à envoyer</strong> : départ volontaire, demande à votre service RH, maintien de mutuelle.</li>
+            <li><strong>Guide de relecture du relevé de carrière</strong> : les anomalies les plus fréquentes et comment les faire corriger.</li>
+            <li><strong>Plan pour votre conjoint</strong> inclus, si vous partez tous les deux.</li>
+          </ul>
+        </div>
+        <div class="tarif">
+          <p class="tarif__prix"><span>29&nbsp;€</span> une fois</p>
+          <p class="tarif__detail">Pas d'abonnement. Accès jusqu'à 12 mois après votre départ.</p>
+          <form id="liste-attente" novalidate>
+            <label class="champ">
+              <span>Votre e-mail</span>
+              <input type="email" name="email" autocomplete="email" required placeholder="prenom@exemple.fr">
+            </label>
+            <label class="consentement"><input type="checkbox" name="consentement" required> J'accepte d'être prévenu par e-mail à l'ouverture du Pack. Désinscription en un clic.</label>
+            <p class="erreur" data-erreur="liste" hidden></p>
+            <button type="submit" class="bouton bouton--plein">Réserver ma place</button>
+            <p class="tarif__note">Aucun paiement aujourd'hui : le Pack est en préparation. Vous serez prévenu à l'ouverture, avec le tarif de lancement.</p>
+          </form>
+          <p class="tarif__merci" hidden role="status">C'est noté. Vous recevrez un seul e-mail, à l'ouverture du Pack.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FAQ ============ -->
+    <section id="questions" class="faq">
+      <div class="conteneur conteneur--etroit">
+        <h2>Questions fréquentes</h2>
+        <details>
+          <summary>Ces démarches ne sont-elles pas gratuites sur les sites officiels&nbsp;?</summary>
+          <p>Si, et Jalon ne vous fait rien payer pour les faire. Chaque démarche se fait sur le site de l'organisme concerné, gratuitement. Jalon vous aide à savoir lesquelles vous concernent, dans quel ordre et pour quand.</p>
+        </details>
+        <details>
+          <summary>Jalon fait-il les démarches à ma place&nbsp;?</summary>
+          <p>Non. Vous gardez la main sur vos comptes et vos identifiants : Jalon ne vous les demandera jamais.</p>
+        </details>
+        <details>
+          <summary>Que deviennent mes réponses&nbsp;?</summary>
+          <p>Elles restent dans votre navigateur. Aucune réponse au questionnaire n'est envoyée à un serveur. Seul l'e-mail que vous laissez volontairement pour le Pack est conservé, pour vous prévenir à l'ouverture.</p>
+        </details>
+        <details>
+          <summary>Puis-je me fier aux dates&nbsp;?</summary>
+          <p>Ce sont des repères prudents, calculés à partir de votre date de départ et des délais recommandés par les organismes. Votre caisse reste la seule à pouvoir confirmer votre âge de départ et vos droits : le plan vous invite à utiliser son simulateur et son entretien gratuit.</p>
+        </details>
+        <details>
+          <summary>Et si je ne sais pas encore quand partir&nbsp;?</summary>
+          <p>Mettez une date approximative. Les premières démarches (relevé de carrière, estimation, entretien) servent justement à choisir la bonne date. Vous pourrez modifier vos réponses quand vous voulez.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pied">
+    <div class="conteneur pied__inner">
+      <p><strong>Jalon</strong> · projet en pré-lancement. Service indépendant, sans lien avec les caisses de retraite ni l'administration.</p>
+      <p>Sources : service-public.fr, info-retraite.fr, impots.gouv.fr, caf.fr. Dernière revue du contenu : décembre 2026.</p>
+    </div>
+  </footer>
+</body>
+</html>

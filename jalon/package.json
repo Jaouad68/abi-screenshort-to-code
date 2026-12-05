@@ -1,0 +1,8 @@
+{
+  "name": "jalon",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test outils/tester-regles.mjs"
+  }
+}
