@@ -468,7 +468,10 @@
       const f = () => { const h = Math.floor(left / 3600), m = Math.floor((left % 3600) / 60), s = left % 60; t.textContent = (h ? h + ":" : "") + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0"); };
       f(); chronoId = setInterval(() => { left--; f(); if (left <= 0) { clearInterval(chronoId); toast("Temps écoulé !"); } }, 1000);
     }
-    if (act === "reset") { if (confirm("Effacer toute ta progression sur cet appareil ?")) { S.done = {}; S.scores = {}; S.recent = []; S.days = []; save(); route(); toast("Progression réinitialisée"); } }
+    if (act === "reset") openSheet(`<h2 style="margin:0 0 6px">Effacer ta progression ?</h2><p class="muted">Chapitres validés, scores et série de jours seront supprimés sur cet appareil.</p><div class="flex" style="justify-content:flex-end"><button class="btn secondary" id="rNo">Annuler</button><button class="btn danger" id="rYes">Effacer</button></div>`, (sh) => {
+      $("#rNo", sh).onclick = closeSheet;
+      $("#rYes", sh).onclick = () => { S.done = {}; S.scores = {}; S.recent = []; S.days = []; save(); closeSheet(); route(); toast("Progression réinitialisée"); };
+    });
   });
   addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); if ((e.metaKey || e.ctrlKey) && e.key === "k") { e.preventDefault(); location.hash = "#/recherche"; } });
   addEventListener("hashchange", route);
