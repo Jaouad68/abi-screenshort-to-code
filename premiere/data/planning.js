@@ -1,6 +1,6 @@
 // Planning de révisions : de début décembre aux épreuves anticipées de juin.
 // P1.buildPlan(profil) renvoie la liste des semaines avec leurs tâches, adaptées au profil.
-// profil = { voie: "generale" | "techno" | null, specs: [...] }
+// profil = { voie: "generale" | null, specs: [...] }
 (() => {
   const START = [2026, 11, 7]; // lundi 7 décembre 2026 (mois 0-indexé)
   const WEEKS = 27;            // jusqu'à la semaine du 7 juin 2027
@@ -19,7 +19,6 @@
   const ETAPES_MA = ["les verbes de consigne (étape 2)", "écrire la formule avant de remplacer (étape 4)", "la phrase de conclusion (étape 7)", "« Montrer que » (exemple)", "admettre et continuer (étape 8)"];
 
   function mathsProfil(p) {
-    if (p.voie === "techno") return { sid: "maths-techno", sujets: ["ma-techno"], label: "voie technologique" };
     if ((p.specs || []).includes("maths")) return { sid: "maths", sujets: ["ma-spe-a", "ma-spe-b"], label: "spécialité maths" };
     return { sid: "maths-tc", sujets: ["ma-tc"], label: "sans spécialité maths" };
   }
@@ -35,13 +34,13 @@
     const t = (jour, titre, duree, href, type) => ({ jour, titre, duree, href, type });
     const ch = (i) => chap[i % chap.length] || { id: "", t: "" };
     // Autres spécialités (hors maths) : une tâche par semaine qui parcourt leurs chapitres.
-    const autres = p.voie === "techno" ? [] : (p.specs || []).filter((id) => id !== "maths").map((id) => P1.get(id)).filter(Boolean);
+    const autres = (p.specs || []).filter((id) => id !== "maths").map((id) => P1.get(id)).filter(Boolean);
     const speTask = (w, jour, offset = 0) => autres.map((sp) => {
       const list = sp.chapters.filter((c) => c.id !== "llcer-autres");
       const c = list[(w + offset) % list.length];
       return t(jour, `${sp.short} : cours puis quiz « ${c.t} »`, "30 min", `#/c/${sp.id}/${c.id}`, "sp");
     });
-    const anglais = (p.specs || []).includes("llcer") && p.voie !== "techno";
+    const anglais = (p.specs || []).includes("llcer");
     const weeks = [];
     const start = new Date(START[0], START[1], START[2]);
 

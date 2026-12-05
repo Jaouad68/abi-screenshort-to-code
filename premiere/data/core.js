@@ -1,6 +1,6 @@
 // Registre du contenu. Chaque fichier de données appelle P1.add({...}).
 // Schéma d'une matière :
-//   { id, name, short, group: "commun" | "spe" | "techno", serie?, voie?, color: [c1, c2], glyph, desc, horaire,
+//   { id, name, short, group: "commun" | "spe", color: [c1, c2], glyph, desc, horaire,
 //     chapters: [{ id, t, d, cours: [[titre, html]], ex: [[énoncé, solution]], exo: [[énoncé, corrigé, niveau 1-3]],
 //                  qcm: [[question, [choix], indexBonneRéponse, explication]], cartes?: [[recto, verso]] }] }
 window.P1 = {

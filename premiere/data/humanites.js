@@ -1,7 +1,7 @@
 // Histoire-géographie, EMC, langues vivantes, EPS (tronc commun) ; SES, HGGSP, HLP (spécialités).
 P1.add({
   id: "histoire", name: "Histoire", short: "Histoire", group: "commun", color: ["#bf5af2", "#5e5ce6"], glyph: "⌛", horaire: "1 h 30 / semaine",
-  desc: "« Nations, empires, nationalités (de 1789 aux lendemains de la Première Guerre mondiale) ». En voie technologique, le programme est organisé en questions obligatoires et sujets d'étude sur la même période.",
+  desc: "« Nations, empires, nationalités (de 1789 aux lendemains de la Première Guerre mondiale) ».",
   chapters: [
     { id: "revolution", t: "L'Europe face à la Révolution française et à l'Empire", d: "1789-1815 : fin de l'Ancien Régime, monarchie constitutionnelle, République, Napoléon.",
       cours: [["Repères", `<ul><li><b>1789</b> : États généraux (5 mai), serment du Jeu de paume (20 juin), prise de la Bastille (14 juillet), abolition des privilèges (4 août), Déclaration des droits de l'homme et du citoyen (26 août).</li><li><b>1791</b> : monarchie constitutionnelle ; fuite à Varennes. <b>1792</b> : guerre, chute de la monarchie (10 août), Première République (22 septembre). <b>1793</b> : exécution de Louis XVI, Terreur.</li><li><b>1799</b> : coup d'État de Bonaparte. <b>1804</b> : Code civil, sacre de Napoléon Ier. <b>1815</b> : Waterloo, congrès de Vienne.</li></ul><p>La Révolution diffuse en Europe des idées (souveraineté nationale, égalité civile) mais l'occupation française suscite aussi des résistances nationales (Espagne 1808).</p>`]],
