@@ -21,12 +21,13 @@
     down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
     check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
     cards: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6" width="14" height="15" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg>',
+    pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>',
     print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><rect x="7" y="14" width="10" height="7" rx="1"/></svg>',
   };
 
   /* ---------------- stockage local ---------------- */
   const KEY = "lumen.premiere.v1";
-  const defaults = { voie: null, serie: null, specs: [], done: {}, scores: {}, recent: [], theme: "auto", days: [] };
+  const defaults = { voie: null, serie: null, specs: [], done: {}, scores: {}, recent: [], theme: "auto", days: [], checks: {} };
   let S;
   try { S = Object.assign({}, defaults, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch { S = Object.assign({}, defaults); }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* stockage indisponible */ } };
@@ -79,6 +80,7 @@
     ["#/epreuves", "Épreuves", I.exam, "epreuves"],
     ["#/entrainement", "Entraînement", I.bolt, "entrainement"],
     ["#/recherche", "Recherche", I.search, "recherche"],
+    ["#/rediger", "Bien rédiger", I.pen, "rediger"],
   ];
   function renderNav(active) {
     $("#sidenav").innerHTML =
@@ -146,6 +148,7 @@
       <div class="grid cols-2">
         <a class="exam-card grad-ma" href="#/automatismes"><div><span class="badge" style="background:rgba(255,255,255,.22);color:#fff">Chrono 20 min</span><h3>Série d'automatismes</h3><p>12 questions comme dans la première partie de l'épreuve anticipée de mathématiques.</p></div><span class="btn white small" style="align-self:flex-start">Commencer</span></a>
         <a class="exam-card grad-fr" href="#/epreuve/francais"><div><span class="badge" style="background:rgba(255,255,255,.22);color:#fff">Écrit et oral</span><h3>Méthodes du bac de français</h3><p>Commentaire, dissertation, explication linéaire, grammaire et entretien.</p></div><span class="btn white small" style="align-self:flex-start">Réviser</span></a>
+        <a class="exam-card grad-ok" href="#/rediger"><div><span class="badge" style="background:rgba(255,255,255,.22);color:#fff">Maths · français · physique-chimie</span><h3>Bien rédiger une copie</h3><p>Les étapes pas à pas, des exemples à éviter et à suivre, et une liste de vérification.</p></div><span class="btn white small" style="align-self:flex-start">Apprendre</span></a>
       </div>
     </div>`;
   }
@@ -309,6 +312,7 @@
         <a class="exam-card grad-fr" href="#/epreuve/francais"><div><span class="badge" style="background:rgba(255,255,255,.22);color:#fff">Écrit 4 h · oral 20 min</span><h3>Français</h3><p>${P1.sujets.filter((x) => x.exam === "francais").length} sujets d'écrit corrigés, ${fr.methodes.length} fiches méthode, œuvres au programme et préparation à l'oral.</p></div><span class="btn white small" style="align-self:flex-start">Ouvrir</span></a>
         <a class="exam-card grad-ma" href="#/epreuve/maths"><div><span class="badge" style="background:rgba(255,255,255,.22);color:#fff">2 h · sans calculatrice</span><h3>Mathématiques</h3><p>${ma.automatismes.length} automatismes, ${P1.sujets.filter((x) => x.exam === "maths").length} sujets complets corrigés (spécialité et tronc commun).</p></div><span class="btn white small" style="align-self:flex-start">Ouvrir</span></a>
       </div>
+      <a class="card mt flex between" href="#/rediger" style="color:var(--text)"><div class="flex">${'<div class="icon" style="background:linear-gradient(145deg,#30d158,#0a84ff)">' + I.pen.replace("<svg", '<svg width="28" height="28"') + "</div>"}<div><b>Bien rédiger une copie</b><div class="muted small">Méthodes pas à pas en maths, français et physique-chimie, avec exemples concrets.</div></div></div><span class="chev">${I.chev}</span></a>
       <h2 class="section">Calendrier type</h2>
       <div class="list">${P1.epreuves.calendrier.map(([t, d]) => `<div class="row"><span class="body"><span class="t">${t}</span><br><span class="d">${d}</span></span></div>`).join("")}</div>
     </div>`;
@@ -336,6 +340,29 @@
       <p class="eyebrow">${x.kind} · ${x.duree}</p><h1 class="large">${x.title}</h1>
       <div class="card flex between" style="margin:16px 0 22px"><div><b>Conseil</b><div class="muted small">Traite le sujet dans les conditions réelles avant d'afficher le corrigé.</div></div><div class="flex"><button class="btn secondary" data-act="chrono" data-min="${x.minutes || 120}">Chrono ${x.minutes ? Math.floor(x.minutes / 60) + " h" + (x.minutes % 60 ? x.minutes % 60 : "") : "2 h"}</button><button class="btn" data-act="corr">Afficher le corrigé</button></div></div>
       <div class="sujet" id="sujet">${x.html}<div class="corrige"><h3>Corrigé</h3>${x.corrige}</div></div></div>`;
+  }
+
+
+  let redTab = "maths";
+  function vRediger() {
+    const R = P1.rediger, M = R[redTab];
+    const tabs = [["maths", "Mathématiques"], ["francais", "Français"], ["pc", "Physique-chimie"]];
+    const checks = S.checks[redTab] || [];
+    const cmpHTML = (st) => st.bad ? `<div class="cmp"><div class="bad"><b>À éviter</b>${st.bad}</div><div class="good"><b>À faire</b>${st.good}</div></div>` : "";
+    return `<div class="page"><p class="eyebrow">Méthode · épreuves de juin</p><h1 class="large">Bien rédiger</h1>
+      <p class="subtitle">Les étapes à suivre pour rédiger une copie claire, expliquées simplement, avec pour chaque étape un exemple à éviter et un exemple réussi.</p>
+      <div class="segmented">${tabs.map(([k, l]) => `<button class="${k === redTab ? "on" : ""}" data-red="${k}">${l}</button>`).join("")}</div>
+      <div class="card lesson"><h3>${M.titre}</h3><p style="margin:0">${M.intro}</p></div>
+      <div class="scroll-steps">${M.etapes.map((st, i) => `<a href="#etape-${i + 1}" data-goto="etape-${i + 1}">${i + 1}. ${esc(st.t)}</a>`).join("")}</div>
+      <div class="steps">${M.etapes.map((st, i) => `<section class="card step lesson" id="etape-${i + 1}"><div class="step-head"><span class="step-num">${i + 1}</span><h3>${st.t}</h3></div>${st.html}${cmpHTML(st)}</section>`).join("")}</div>
+      <h2 class="section">${M.exemple.titre}</h2><div class="card lesson">${M.exemple.html}</div>
+      <h2 class="section">${M.modele.titre}</h2><div class="card lesson">${M.modele.html}</div>
+      <h2 class="section">Les erreurs qui coûtent des points</h2><div class="card lesson"><ul class="errs">${M.erreurs.map((e) => `<li>${e}</li>`).join("")}</ul></div>
+      <h2 class="section">Avant de rendre la copie <span class="muted small" style="font-weight:500">${checks.length}/${M.check.length} vérifiés</span></h2>
+      <div class="list">${M.check.map((c, i) => `<button class="row" data-chk="${i}"><span class="num ${checks.includes(i) ? "done" : ""}">${checks.includes(i) ? "✓" : ""}</span><span class="body"><span class="t" style="font-weight:500">${c}</span></span></button>`).join("")}</div>
+      <div class="flex mt"><button class="btn secondary small" data-act="chkreset">Tout décocher</button>${redTab === "maths" ? `<a class="btn small" href="#/epreuve/maths">S'entraîner sur un sujet de maths</a>` : redTab === "francais" ? `<a class="btn small" href="#/epreuve/francais">S'entraîner sur un sujet de français</a>` : `<a class="btn small" href="#/m/pc">Exercices de physique-chimie</a>`}</div>
+      <h2 class="section">Conseils pour accompagner son enfant</h2><div class="card lesson">${R.parents}</div>
+    </div>`;
   }
 
   function vEntrainement() {
@@ -436,6 +463,7 @@
       case "entrainement": html = vEntrainement(); nav = "entrainement"; break;
       case "recherche": html = vRecherche(); nav = "recherche"; break;
       case "profil": html = vProfil(); nav = "profil"; break;
+      case "rediger": html = vRediger(); nav = "rediger"; break;
       default: html = notFound();
     }
     view.innerHTML = html;
@@ -450,15 +478,19 @@
 
   let chronoId = null;
   document.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-act],[data-tab],[data-mt],[data-ex],[data-set-theme]");
+    const t = e.target.closest("[data-act],[data-tab],[data-mt],[data-ex],[data-set-theme],[data-red],[data-chk],[data-goto]");
     if (!t) return;
     if (t.dataset.tab) { const [, , sid, cid] = location.hash.split("/"); location.hash = `#/c/${sid}/${cid}/${t.dataset.tab}`; return; }
+    if (t.dataset.red) { redTab = t.dataset.red; route(); return; }
+    if (t.dataset.goto) { e.preventDefault(); document.getElementById(t.dataset.goto)?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    if (t.dataset.chk != null) { const i = +t.dataset.chk; const a = S.checks[redTab] || []; S.checks[redTab] = a.includes(i) ? a.filter((x) => x !== i) : [...a, i]; save(); const y = scrollY; route(); scrollTo(0, y); return; }
     if (t.dataset.mt) { matTab = t.dataset.mt; route(); return; }
     if (t.dataset.ex) { const [w, k] = t.dataset.ex.split(":"); exTab[w] = k; route(); return; }
     if (t.dataset.setTheme) { S.theme = t.dataset.setTheme; save(); applyTheme(); route(); return; }
     const act = t.dataset.act;
     if (act === "qa") t.closest(".qa").classList.toggle("open");
     if (act === "onboard") onboard();
+    if (act === "chkreset") { S.checks[redTab] = []; save(); const y = scrollY; route(); scrollTo(0, y); }
     if (act === "print") { document.querySelectorAll(".qa").forEach((q) => q.classList.add("open")); window.print(); }
     if (act === "flash") { const [, , sid, cid] = location.hash.split("/"); location.hash = `#/flash/${sid}/${cid}`; }
     if (act === "done") { const [, , sid, cid] = location.hash.split("/"); const k = ck(sid, cid); if (S.done[k]) delete S.done[k]; else { S.done[k] = true; toast("Chapitre validé"); } touchDay(); save(); route(); }
