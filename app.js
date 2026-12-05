@@ -21,13 +21,14 @@
     down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
     check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
     cards: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6" width="14" height="15" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg>',
+    cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
     pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>',
     print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><rect x="7" y="14" width="10" height="7" rx="1"/></svg>',
   };
 
   /* ---------------- stockage local ---------------- */
   const KEY = "lumen.premiere.v1";
-  const defaults = { voie: null, serie: null, specs: [], done: {}, scores: {}, recent: [], theme: "auto", days: [], checks: {} };
+  const defaults = { voie: null, serie: null, specs: [], done: {}, scores: {}, recent: [], theme: "auto", days: [], checks: {}, plan: {} };
   let S;
   try { S = Object.assign({}, defaults, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch { S = Object.assign({}, defaults); }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* stockage indisponible */ } };
@@ -56,7 +57,7 @@
     return Math.round((s.chapters.filter((c) => S.done[ck(s.id, c.id)]).length / n) * 100);
   }
   function mySubjects() {
-    const commun = byGroup("commun").filter((s) => !s.voie || s.voie === (S.voie || "generale"));
+    const commun = byGroup("commun").filter((s) => (!s.voie || s.voie === (S.voie || "generale")) && !(s.id === "maths-tc" && S.specs.includes("maths")));
     if (S.voie === "techno" && S.serie) return [...commun, ...byGroup("techno").filter((s) => s.serie === S.serie)];
     return [...commun, ...S.specs.map((id) => P1.get(id)).filter(Boolean)];
   }
@@ -80,6 +81,7 @@
     ["#/epreuves", "Épreuves", I.exam, "epreuves"],
     ["#/entrainement", "Entraînement", I.bolt, "entrainement"],
     ["#/recherche", "Recherche", I.search, "recherche"],
+    ["#/planning", "Planning", I.cal, "planning"],
     ["#/rediger", "Bien rédiger", I.pen, "rediger"],
   ];
   function renderNav(active) {
@@ -141,6 +143,7 @@
         </div>
       </section>
       ${!S.voie ? `<div class="card mt flex between"><div><b>Personnalise Lumen</b><div class="muted small">Choisis ta voie et tes trois spécialités pour un accueil sur mesure.</div></div><button class="btn" data-act="onboard">Choisir</button></div>` : ""}
+      ${homePlanCard()}
       ${recent.length ? `<h2 class="section">Reprendre</h2><div class="grid cols-2">${recent.map(({ s, c }) => `<a class="tile" href="#/c/${s.id}/${c.id}">${iconHTML(s)}<div class="meta"><div class="sub">${esc(s.name)}</div><div class="name">${esc(c.t)}</div></div><span class="chev">${I.chev}</span></a>`).join("")}</div>` : ""}
       <h2 class="section">Mes matières <a href="#/matieres">Tout voir</a></h2>
       <div class="grid cols-3">${mine.map(tile).join("")}</div>
@@ -343,6 +346,35 @@
   }
 
 
+  /* ---------- planning de révisions ---------- */
+  const TYPES = { ma: ["Maths", "blue"], fr: ["Français", "red"], me: ["Méthode", "green"], qz: ["Quiz", "orange"], sp: ["Spécialité", ""] };
+  const fmtD = (d) => d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+  const plan = () => P1.buildPlan({ voie: S.voie, specs: S.specs });
+  const curWeek = (weeks) => { const n = new Date(); return weeks.find((w) => n >= w.debut && n < new Date(w.fin.getFullYear(), w.fin.getMonth(), w.fin.getDate() + 1)) || (n < weeks[0].debut ? weeks[0] : weeks[weeks.length - 1]); };
+  const taskRow = (w, tk, j) => { const id = w.i + "-" + j, on = !!S.plan[id], ty = TYPES[tk.type] || TYPES.sp;
+    return `<div class="row task"><button class="num ${on ? "done" : ""}" data-plan="${id}" aria-label="${on ? "Décocher" : "Cocher"}">${on ? "✓" : ""}</button><a class="body" href="${tk.href}"><span class="t" style="font-weight:500;${on ? "text-decoration:line-through;color:var(--text-2)" : ""}">${tk.titre}</span><br><span class="d">${tk.jour} · ${tk.duree}</span></a><span class="badge ${ty[1]}">${ty[0]}</span></div>`; };
+  const weekDone = (w) => w.tasks.filter((_, j) => S.plan[w.i + "-" + j]).length;
+  function vPlanning() {
+    const weeks = plan(), cw = curWeek(weeks);
+    const all = weeks.reduce((a, w) => a + w.tasks.length, 0), done = weeks.reduce((a, w) => a + weekDone(w), 0);
+    const spes = S.voie === "techno" ? (S.serie || "voie technologique") : S.specs.map((id) => P1.get(id)?.short || id).join(", ");
+    return `<div class="page"><p class="eyebrow">Du 7 décembre aux épreuves de juin</p><h1 class="large">Planning de révisions</h1>
+      <p class="subtitle">Environ 30 minutes par jour, 27 semaines en 6 étapes. Chaque tâche ouvre directement le bon chapitre, le bon exercice ou le bon sujet. ${spes ? "Adapté à ton profil : " + esc(spes) + " (maths " + esc(weeks[0].maths) + ")." : `<a href="#" data-act="onboard">Indique tes spécialités</a> pour un planning sur mesure.`}</p>
+      <div class="card"><div class="flex between"><b>${done} tâches faites sur ${all}</b><span class="muted small">${Math.round((done / all) * 100)} %</span></div><div class="progress" style="height:8px"><i style="width:${(done / all) * 100}%"></i></div>
+        <div class="phases">${P1.planPhases.map((ph) => `<div style="flex:${ph.to - ph.from + 1};background:${ph.couleur}${cw.phase.id === ph.id ? "" : "55"}" title="${ph.nom}"></div>`).join("")}</div>
+        <div class="phase-legend">${P1.planPhases.map((ph) => `<span><i style="background:${ph.couleur}"></i>${ph.nom}</span>`).join("")}</div></div>
+      <h2 class="section">Cette semaine · ${fmtD(cw.debut)} au ${fmtD(cw.fin)}</h2>
+      <div class="card" style="border-top:4px solid ${cw.phase.couleur}"><p class="eyebrow" style="color:${cw.phase.couleur}">${cw.phase.nom}</p><p class="muted" style="margin:0 0 12px">${cw.phase.desc}</p><div class="list" style="box-shadow:none;background:var(--bg)">${cw.tasks.map((tk, j) => taskRow(cw, tk, j)).join("")}</div></div>
+      <h2 class="section">Toutes les semaines</h2>
+      ${weeks.map((w) => { const d = weekDone(w); return `<details class="week" ${w === cw ? "open" : ""}><summary><span class="dot" style="background:${w.phase.couleur}"></span><span class="body"><b>Semaine ${w.i + 1}</b> · ${fmtD(w.debut)} au ${fmtD(w.fin)}<br><span class="muted small">${w.phase.nom}</span></span><span class="badge ${d === w.tasks.length ? "green" : ""}">${d}/${w.tasks.length}</span></summary><div class="list" style="box-shadow:none">${w.tasks.map((tk, j) => taskRow(w, tk, j)).join("")}</div></details>`; }).join("")}
+      <div class="card mt lesson"><h3>À savoir</h3><ul><li>Les dates exactes des épreuves sont publiées chaque année au Bulletin officiel. Le planning vise un écrit de français et une épreuve de maths mi-juin, puis l'oral fin juin.</li><li>Pendant les vacances d'hiver et de printemps (dates selon ta zone), garde la série d'automatismes et allège le reste.</li><li>Une semaine en retard ? Pas grave : fais les tâches de maths et de français en priorité, saute le reste.</li></ul></div>
+    </div>`;
+  }
+  function homePlanCard() {
+    const weeks = plan(), cw = curWeek(weeks), d = weekDone(cw);
+    return `<h2 class="section">Cette semaine <a href="#/planning">Planning complet</a></h2><div class="card" style="border-top:4px solid ${cw.phase.couleur}"><div class="flex between"><div><p class="eyebrow" style="color:${cw.phase.couleur};margin:0">${cw.phase.nom} · semaine ${cw.i + 1} sur ${weeks.length}</p><b>${fmtD(cw.debut)} au ${fmtD(cw.fin)}</b></div><span class="badge ${d === cw.tasks.length ? "green" : "blue"}">${d}/${cw.tasks.length} faites</span></div><div class="list mt" style="box-shadow:none;background:var(--bg)">${cw.tasks.map((tk, j) => taskRow(cw, tk, j)).join("")}</div></div>`;
+  }
+
   let redTab = "maths";
   function vRediger() {
     const R = P1.rediger, M = R[redTab];
@@ -464,6 +496,13 @@
       case "recherche": html = vRecherche(); nav = "recherche"; break;
       case "profil": html = vProfil(); nav = "profil"; break;
       case "rediger": html = vRediger(); nav = "rediger"; break;
+      case "planning": html = vPlanning(); nav = "planning"; break;
+      case "config": {
+        // Lien de configuration : #/config/generale/maths,pc,llcer ou #/config/techno/STMG
+        if (a === "techno") { S.voie = "techno"; S.serie = series().find((x) => x.startsWith(b || "")) || null; S.specs = []; }
+        else { S.voie = "generale"; S.specs = (b || "").split(",").filter((id) => P1.get(id)?.group === "spe").slice(0, 3); S.serie = null; }
+        save(); ss.set("lumen.onb", "1"); location.replace("#/planning"); toast("Profil enregistré"); return;
+      }
       default: html = notFound();
     }
     view.innerHTML = html;
@@ -478,9 +517,10 @@
 
   let chronoId = null;
   document.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-act],[data-tab],[data-mt],[data-ex],[data-set-theme],[data-red],[data-chk],[data-goto]");
+    const t = e.target.closest("[data-act],[data-tab],[data-mt],[data-ex],[data-set-theme],[data-red],[data-chk],[data-goto],[data-plan]");
     if (!t) return;
     if (t.dataset.tab) { const [, , sid, cid] = location.hash.split("/"); location.hash = `#/c/${sid}/${cid}/${t.dataset.tab}`; return; }
+    if (t.dataset.plan) { const id = t.dataset.plan; if (S.plan[id]) delete S.plan[id]; else { S.plan[id] = true; touchDay(); } save(); const y = scrollY; const open = [...document.querySelectorAll("details.week")].map((d) => d.open); route(); document.querySelectorAll("details.week").forEach((d, i) => { d.open = open[i] ?? d.open; }); scrollTo(0, y); return; }
     if (t.dataset.red) { redTab = t.dataset.red; route(); return; }
     if (t.dataset.goto) { e.preventDefault(); document.getElementById(t.dataset.goto)?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     if (t.dataset.chk != null) { const i = +t.dataset.chk; const a = S.checks[redTab] || []; S.checks[redTab] = a.includes(i) ? a.filter((x) => x !== i) : [...a, i]; save(); const y = scrollY; route(); scrollTo(0, y); return; }
@@ -489,7 +529,7 @@
     if (t.dataset.setTheme) { S.theme = t.dataset.setTheme; save(); applyTheme(); route(); return; }
     const act = t.dataset.act;
     if (act === "qa") t.closest(".qa").classList.toggle("open");
-    if (act === "onboard") onboard();
+    if (act === "onboard") { e.preventDefault(); onboard(); }
     if (act === "chkreset") { S.checks[redTab] = []; save(); const y = scrollY; route(); scrollTo(0, y); }
     if (act === "print") { document.querySelectorAll(".qa").forEach((q) => q.classList.add("open")); window.print(); }
     if (act === "flash") { const [, , sid, cid] = location.hash.split("/"); location.hash = `#/flash/${sid}/${cid}`; }
