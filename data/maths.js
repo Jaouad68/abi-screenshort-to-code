@@ -1,4 +1,4 @@
-// Mathématiques : spécialité (voie générale), enseignement spécifique (tronc commun) et maths de la voie technologique.
+// Mathématiques : spécialité (voie générale) et enseignement spécifique (tronc commun).
 P1.add({
   id: "maths", name: "Mathématiques", short: "Maths", group: "spe", color: ["#5e5ce6", "#0a84ff"], glyph: "∑", horaire: "4 h / semaine",
   desc: "Programme de spécialité de Première générale : algèbre (suites, second degré), analyse (dérivation, exponentielle, trigonométrie), géométrie (produit scalaire, géométrie repérée), probabilités et algorithmique en Python.",
@@ -280,23 +280,5 @@ P1.add({
       cours: [["L'essentiel", `<ul><li>Moyenne, médiane, quartiles, écart interquartile.</li><li>Tableau croisé d'effectifs : fréquences marginales et conditionnelles.</li><li>Probabilité conditionnelle ${F("P<sub>A</sub>(B)")} lue dans un tableau ou un arbre.</li><li>Simulation et fluctuation d'échantillonnage.</li></ul>`]],
       exo: [[`Sur 200 élèves, 120 font du sport dont 45 en club. Probabilité qu'un sportif soit en club ?`, `<p>${F("45/120 = 0,375")}.</p>`, 1]],
       qcm: [[`La médiane de 3, 7, 8, 10, 15 est :`, ["8", "7", "8,6", "10"], 0, "Valeur centrale de la série ordonnée."]] },
-  ],
-});
-
-P1.add({
-  id: "maths-techno", name: "Mathématiques (voie techno)", short: "Maths techno", group: "commun", voie: "techno", color: ["#5ac8fa", "#5e5ce6"], glyph: "∫", horaire: "3 h / semaine",
-  desc: "Enseignement commun de mathématiques de Première technologique, évalué à l'épreuve anticipée : automatismes, suites, fonctions polynômes, dérivation, probabilités et statistiques à deux variables.",
-  chapters: [
-    { id: "suites-techno", t: "Suites arithmétiques et géométriques", d: "Croissance linéaire et exponentielle.",
-      cours: [["Résumé", `<p>Arithmétique : ${F("uₙ = u₀ + nr")} (même écart chaque étape). Géométrique : ${F("uₙ = u₀ × qⁿ")} (même pourcentage d'évolution). Représentation graphique : points alignés pour l'arithmétique, courbe « exponentielle » pour la géométrique.</p>`]],
-      exo: [[`Une ville de 20 000 habitants gagne 500 habitants par an. Population dans 8 ans ?`, `<p>${F("20000 + 8 × 500 = 24 000")}.</p>`, 1]],
-      qcm: [[`Une hausse de 5 % par an donne une suite :`, ["géométrique de raison 1,05", "arithmétique de raison 5", "géométrique de raison 0,05", "arithmétique de raison 1,05"], 0, "Multiplication par 1,05 chaque année."]] },
-    { id: "derivation-techno", t: "Fonctions polynômes et dérivation", d: "Degré 2 et 3, nombre dérivé, tangente, variations.",
-      cours: [["Résumé", `<p>${F("(x²)′ = 2x")}, ${F("(x³)′ = 3x²")}. Le signe de la dérivée donne les variations. Une fonction ${F("a(x − x₁)(x − x₂)")} s'annule en x₁ et x₂, et est du signe de a à l'extérieur des racines.</p>`]],
-      exo: [[`f(x) = x³ − 12x. Variations ?`, `<p>${F("f′(x) = 3x² − 12 = 3(x − 2)(x + 2)")} : croissante, décroissante sur [−2 ; 2], puis croissante.</p>`, 2]],
-      qcm: [[`La dérivée de ${F("2x³")} est :`, ["6x²", "2x²", "6x³", "3x²"], 0, "3 × 2 x²."]] },
-    { id: "stats2-techno", t: "Statistiques à deux variables et probabilités", d: "Nuage de points, ajustement affine, tableaux croisés, arbres.",
-      cours: [["Résumé", `<p>Nuage de points, point moyen ${F("G(x̄ ; ȳ)")}, droite d'ajustement obtenue à la calculatrice ou au tableur. Probabilités conditionnelles avec tableaux croisés et arbres, variable aléatoire et espérance.</p>`]],
-      qcm: [[`Le point moyen d'un nuage a pour coordonnées :`, ["les moyennes des x et des y", "les médianes", "le premier point", "le maximum"], 0, "G(x̄ ; ȳ)."]] },
   ],
 });
