@@ -1,7 +1,7 @@
 // Service worker : tout le contenu est local, l'app fonctionne entièrement hors ligne.
-const CACHE = "lumen-v6";
+const CACHE = "lumen-v7";
 const SHELL = ["./", "index.html", "style.css", "app.js", "manifest.webmanifest", "icon.svg",
-  "data/core.js", "data/maths.js", "data/francais.js", "data/sciences.js", "data/pc-exos.js", "data/humanites.js",
+  "data/core.js", "data/maths.js", "data/maths-exos.js", "data/francais.js", "data/sciences.js", "data/pc-exos.js", "data/humanites.js",
   "data/specialites.js", "data/epreuves.js", "data/rediger.js", "data/planning.js"];
 
 self.addEventListener("install", (e) => {
