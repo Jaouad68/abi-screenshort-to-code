@@ -2,6 +2,12 @@
 
 Application web (PWA) qui couvre le programme de la classe de Première générale, pour un élève qui suit les spécialités Mathématiques, Physique-chimie et LLCER anglais.
 
+## Utilisation
+
+- Quatre onglets : **Accueil** (la séance du jour, un bouton « Commencer »), **Matières**, **Épreuves**, **Moi** (progression, planning, réglages). La loupe en haut de chaque page lance la recherche.
+- Quand on ouvre une tâche du planning, une barre « J'ai terminé » apparaît en bas de l'écran : elle coche la tâche et ramène à l'accueil.
+- Chaque chapitre se parcourt en 4 étapes : cours, exemples, exercices, quiz.
+
 ## Contenu
 
 - **Tronc commun** : français, histoire, géographie, EMC, langues vivantes, EPS, enseignement scientifique.

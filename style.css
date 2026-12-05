@@ -97,13 +97,13 @@ main#view {
   .sidebar { display: none; }
   main#view { margin-left: 0; padding: 18px 16px calc(100px + var(--safe-b)); }
   .tabbar {
-    display: grid; grid-template-columns: repeat(5, 1fr);
+    display: grid; grid-template-columns: repeat(4, 1fr);
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
     padding: 6px 6px calc(6px + var(--safe-b));
     background: var(--card); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
     border-top: 1px solid var(--sep);
   }
-  .tab { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10.5px; font-weight: 500; color: var(--text-3); padding: 4px 0; }
+  .tab { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11.5px; font-weight: 600; color: var(--text-3); padding: 4px 0; }
   .tab svg { width: 25px; height: 25px; }
   .tab.active { color: var(--accent); }
 }
@@ -401,8 +401,109 @@ mark { background: rgba(255,214,10,.45); color: inherit; border-radius: 3px; pad
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media print {
-  .sidebar, .tabbar, .tabs, .topbar, .toggle, .btn { display: none !important; }
+  .sidebar, .tabbar, .tabs, .topbar, .toggle, .btn, .taskbar, .stepper, .icon-btn { display: none !important; }
   main#view { margin: 0; padding: 0; }
   .qa .a, .corrige { display: block !important; }
   .card, .qa, .list { box-shadow: none; border: 1px solid #ddd; }
 }
+
+/* =================== Présentation simplifiée (accueil, séance du jour, étapes) =================== */
+.phead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.phead h1 { margin: 0; }
+.icon-btn { width: 42px; height: 42px; border-radius: 50%; background: var(--fill); color: var(--text); display: grid; place-items: center; flex: none; margin-top: 4px; }
+.icon-btn svg { width: 20px; height: 20px; }
+.btn.big { padding: 15px 24px; font-size: 17px; border-radius: 16px; }
+.btn.wide { display: flex; width: 100%; }
+.btn.big svg { width: 18px; height: 18px; }
+.center { text-align: center; }
+.hint { color: var(--text-2); font-size: 15px; margin: 0 0 12px; }
+.clamp { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* pastille compte à rebours */
+.pill { display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); font-weight: 600; font-size: 14px; }
+.pill svg { width: 16px; height: 16px; }
+
+/* séance du jour */
+.today { --ph: #0a84ff; border-radius: 26px; padding: 22px; color: #fff; position: relative; overflow: hidden;
+  background: radial-gradient(130% 120% at 0% 0%, #5e5ce6 0%, #0a84ff 55%, #30b0c7 100%); box-shadow: 0 20px 50px -22px rgba(10,132,255,.7); }
+.today .eyebrow { color: rgba(255,255,255,.82); margin: 0; }
+.today .week { font-size: 13px; font-weight: 600; background: rgba(255,255,255,.2); padding: 3px 10px; border-radius: 99px; }
+.today h2 { font-size: 24px; letter-spacing: -0.02em; line-height: 1.2; margin: 8px 0 14px; }
+.today .bar { height: 6px; border-radius: 99px; background: rgba(255,255,255,.25); overflow: hidden; margin-bottom: 14px; }
+.today .bar i { display: block; height: 100%; background: #fff; border-radius: 99px; transition: width .5s; }
+.tlist { display: grid; gap: 8px; margin-bottom: 18px; }
+.trow { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: rgba(255,255,255,.16); }
+.trow a { flex: 1; min-width: 0; color: inherit; display: flex; flex-direction: column; }
+.trow .t { font-weight: 600; font-size: 15.5px; line-height: 1.35; }
+.trow .d { font-size: 13px; opacity: .8; }
+.trow.on .t { text-decoration: line-through; opacity: .7; }
+.tick { width: 30px; height: 30px; border-radius: 50%; border: 2px solid rgba(255,255,255,.7); flex: none; display: grid; place-items: center; color: #0a84ff; }
+.trow.on .tick { background: #fff; border-color: #fff; }
+.tick svg { width: 17px; height: 17px; }
+.tcard { background: var(--card-solid); border-radius: var(--radius); box-shadow: var(--shadow); padding: 8px; display: grid; gap: 4px; }
+.trow.dark { background: transparent; color: var(--text); }
+.trow.dark .tick { border-color: var(--fill-2); color: #fff; }
+.trow.dark.on .tick { background: var(--green); border-color: var(--green); }
+
+/* deux actions côte à côte */
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.action { display: flex; flex-direction: column; gap: 2px; padding: 16px; border-radius: 20px; background: var(--card-solid); box-shadow: var(--shadow); color: var(--text); }
+.action svg { width: 26px; height: 26px; color: var(--accent); margin-bottom: 8px; }
+.action b { font-size: 16px; }
+.action span { font-size: 13.5px; color: var(--text-2); }
+
+/* lignes de matière */
+.icon.sm { width: 44px; height: 44px; border-radius: 12px; font-size: 18px; }
+.row.subj { padding: 13px 16px; }
+.row.subj .progress { margin-top: 6px; height: 5px; }
+.row.has-icon.subj + .row.has-icon.subj::before { left: 76px; }
+h2.section.first { margin-top: 8px; }
+
+/* en-tête de matière */
+.shead { display: flex; gap: 16px; align-items: center; margin-bottom: 18px; }
+.shead h1 { margin: 0; }
+.btns { display: grid; gap: 10px; margin-top: 16px; }
+
+/* étapes du chapitre */
+.stepper { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px; padding: 10px 0; margin: 10px 0 4px; background: var(--bg); }
+.stepper button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border-radius: 14px; background: var(--fill); color: var(--text-2); font-size: 13px; font-weight: 600; }
+.stepper .n { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--fill-2); color: var(--text); font-size: 13px; }
+.stepper button.on { background: var(--accent); color: #fff; }
+.stepper button.on .n { background: #fff; color: var(--accent); }
+.stepper button.past .n { background: var(--green); color: #fff; }
+.step-title { font-weight: 600; color: var(--text-2); font-size: 14.5px; margin: 6px 0 14px; }
+
+/* barre « tâche du jour » */
+.taskbar { position: fixed; z-index: 35; left: calc(var(--side) + 24px); right: 24px; bottom: 24px; max-width: 760px; margin: 0 auto;
+  display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 18px; border-radius: 20px;
+  background: var(--card); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); box-shadow: var(--shadow-lg); border: 1px solid var(--sep); }
+.taskbar[hidden] { display: none; }
+.tb-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.tb-text .eyebrow { margin: 0; font-size: 11.5px; }
+.tb-text .t { font-weight: 600; font-size: 14.5px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tb-x { width: 32px; height: 32px; border-radius: 50%; color: var(--text-3); flex: none; }
+body.has-taskbar main#view { padding-bottom: 140px; }
+
+/* mode d'emploi */
+.howto { padding-left: 0; list-style: none; counter-reset: h; display: grid; gap: 12px; margin: 0 0 20px; }
+.howto li { counter-increment: h; display: flex; gap: 12px; align-items: flex-start; font-size: 16px; line-height: 1.45; }
+.howto li::before { content: counter(h); width: 30px; height: 30px; border-radius: 50%; flex: none; display: grid; place-items: center; font-weight: 700; color: #fff; background: linear-gradient(145deg, #0a84ff, #5e5ce6); }
+details.week summary > svg { color: var(--text-3); transition: transform .2s; }
+details.week[open] summary > svg { transform: rotate(180deg); }
+
+@media (max-width: 860px) {
+  h1.large { font-size: 30px; }
+  h2.section { font-size: 21px; margin: 28px 0 12px; }
+  .hide-m { display: none !important; }
+  .exam-card { min-height: 170px; padding: 22px; }
+  .exam-card h3 { font-size: 25px; }
+  .grid.cols-2 { grid-template-columns: 1fr; }
+  .card { padding: 18px; }
+  .taskbar { left: 10px; right: 10px; bottom: calc(76px + var(--safe-b)); padding: 10px 10px 10px 16px; }
+  .taskbar .btn { padding: 10px 14px; font-size: 14px; }
+  body.has-taskbar main#view { padding-bottom: calc(190px + var(--safe-b)); }
+  body.has-taskbar .toast { bottom: calc(160px + var(--safe-b)); }
+  .icon.lg { width: 64px; height: 64px; border-radius: 16px; font-size: 26px; }
+}
+.tcard .more { display: block; text-align: center; padding: 10px; font-weight: 600; font-size: 14.5px; }
+.exam-card p { margin-bottom: 16px; }
