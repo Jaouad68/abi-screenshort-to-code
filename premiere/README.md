@@ -2,6 +2,8 @@
 
 Application web (PWA) qui couvre le programme de la classe de Première générale, pour un élève qui suit les spécialités Mathématiques, Physique-chimie et LLCER anglais.
 
+En ligne : https://jaouad68.github.io/abi-screenshort-to-code/ (publié automatiquement depuis la branche `lumen-site`).
+
 ## Utilisation
 
 - Quatre onglets : **Accueil** (la séance du jour, un bouton « Commencer »), **Matières**, **Épreuves**, **Moi** (progression, planning, réglages). La loupe en haut de chaque page lance la recherche.
