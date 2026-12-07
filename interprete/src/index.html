@@ -180,6 +180,8 @@ input[type=range]{width:140px;accent-color:var(--me)}
 .btn.ghost{background:var(--bg3);color:var(--ink)}
 .note{font-size:14px;color:var(--mute);line-height:1.5;margin:12px 4px 0}
 .note b{color:var(--ink)}
+.diag{background:var(--bg3);border-radius:14px;padding:12px;font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow:auto;max-height:38dvh;min-height:90px;margin:0;-webkit-user-select:text;user-select:text}
+.chip.ok{background:#1f6f3a;border-color:#2e9a52}
 </style>
 <div class="scrim" id="scrim"></div>
 <section class="sheet" id="langSheet" role="dialog" aria-label="Choisir une langue"><div class="grab"></div><h3 id="langTitle">Langue</h3><input class="search" id="lsearch" placeholder="Rechercher une langue" autocomplete="off"><div class="list" id="llist"></div></section>
@@ -191,9 +193,16 @@ input[type=range]{width:140px;accent-color:var(--me)}
     <div class="srow"><span><b>Fin de phrase après</b><small id="silV">0,7 s de silence</small></span><input type="range" id="sil" min="0.5" max="1.6" step="0.1"></div>
     <label class="srow"><span><b>Envoi automatique du texte</b><small>Traduit le texte dicté au clavier à la pause</small></span><input type="checkbox" class="tog" id="auto"></label>
     <button class="btn ghost" id="vtest" type="button">Tester la voix</button>
+    <button class="btn ghost" id="diagBtn" type="button">Diagnostic du micro</button>
     <button class="btn ghost" id="clear" type="button">Effacer la conversation</button>
     <p class="note"><b>Voix plus humaine :</b> Réglages de l'iPhone › Accessibilité › Contenu énoncé › Voix : téléchargez une voix « Premium » pour chaque langue.<br><b>Micro muet ?</b> Activez Siri et la dictée (Réglages › Général › Clavier), autorisez le micro pour Safari, puis rechargez. Le micro du clavier fonctionne toujours en secours.</p>
   </div>
+</section>
+<section class="sheet" id="diagSheet" role="dialog" aria-label="Diagnostic du micro"><div class="grab"></div><h3>Diagnostic du micro</h3>
+  <p class="note" style="margin-top:0" id="diagHelp"></p>
+  <div class="chips" id="diagBtns" style="justify-content:flex-start;margin:12px 0"></div>
+  <pre class="diag" id="diagLog"></pre>
+  <button class="btn ghost" id="diagCopy" type="button">Copier le rapport</button>
 </section>
 <section class="sheet" id="welcome" role="dialog" aria-label="Bienvenue"><div class="grab"></div>
   <h3>Bienvenue dans Interprète</h3>
@@ -396,35 +405,54 @@ function noSoundMsg(code){
   if(!ios||code==="fr-FR")return "Aucun son reçu, réessayez";
   return "Aucun son reçu en "+L[code].name+". Sur iPhone, ajoutez le clavier « "+(KBD[code]||L[code].name)+" » (Réglages › Général › Clavier › Claviers) et la dictée, puis réessayez. En secours : bouton clavier, micro du clavier.";
 }
+/* Journal du micro (visible dans Réglages › Diagnostic du micro) */
+const diag=[];let diagT0=Date.now();
+function dlog(tag,msg){diag.push(((Date.now()-diagT0)/1000).toFixed(1)+"s  "+tag+"  "+msg);if(diag.length>80)diag.shift();const el=$("diagLog");if(el&&$("diagSheet").classList.contains("on")){el.textContent=diag.join("\n");el.scrollTop=el.scrollHeight}}
+const LOGEV=["audiostart","soundstart","speechstart","speechend","soundend","audioend","nomatch"];
+/* Codes de langue à essayer : selon les versions, Safari accepte l'un ou l'autre */
+const SRV={"zh-CN":["zh-CN","cmn-Hans-CN","zh-Hans-CN","zh"],"zh-TW":["zh-TW","cmn-Hant-TW","zh-Hant-TW"]};
+const variants=code=>code==="yue-HK"?(ios?["zh-HK","yue-HK","yue-Hant-HK"]:["yue-HK","yue-Hant-HK","zh-HK"]):(SRV[code]||[code]);
+function recLang(code){
+  const v=variants(code),okL=store.get("srok-"+code,"");
+  if(okL&&v.includes(okL))return okL;
+  return v[(store.get("srtry-"+code,0)|0)%v.length];
+}
+function rotate(code,tried){
+  const v=variants(code);if(v.length<2||store.get("srok-"+code,""))return "";
+  const i=(v.indexOf(tried)+1)%v.length;store.set("srtry-"+code,i);
+  return " Prochain essai avec le code « "+v[i]+" ».";
+}
 function startRec(side){
   if(!SR){status("Reconnaissance vocale indisponible : utilisez Safari ou Chrome",1);return}
   if(cur){cur.finish();return}
   if(window.speechSynthesis?.speaking)speechSynthesis.cancel();
   const from=side==="me"?S.me:S.them,to=side==="me"?S.them:S.me;
-  const r=new SR();r.lang=(ios&&from==="yue-HK")?"zh-HK":from;r.interimResults=true;r.continuous=!ios;r.maxAlternatives=1;
+  const r=new SR();r.lang=recLang(from);const tag=(side==="me"?"rouge ":"bleu ")+r.lang;dlog(tag,"démarrage demandé");
+  for(const ev of LOGEV)r["on"+ev]=()=>dlog(tag,ev);r.interimResults=true;r.continuous=!ios;r.maxAlternatives=1;
   const me={r,side,text:"",got:false,done:false,sil:0,dog:0};cur=me;
   btns(side).forEach(b=>b.classList.add("on"));live.show(side);status("Ouverture du micro…");
   if(faceOn)$(side==="me"?"fBot":"fTop").textContent="…";
   const end=()=>{lastMicEnd=Date.now();clearTimeout(me.sil);clearTimeout(me.dog);btns(side).forEach(b=>b.classList.remove("on"));if(cur===me)cur=null};
   me.finish=()=>{if(me.done)return;me.done=true;end();try{r.stop()}catch{}const t=me.text.trim();if(t)commit(t,side);else{live.hide();status("")}};
-  r.onstart=()=>{if(cur!==me)return;status("Parlez…");clearTimeout(me.dog);
-    me.dog=setTimeout(()=>{if(cur===me&&!me.got){me.done=true;end();try{r.abort()}catch{}live.hide();status(noSoundMsg(from),1)}},12000)};
+  r.onstart=()=>{dlog(tag,"start (micro ouvert)");if(cur!==me)return;status("Parlez…");clearTimeout(me.dog);
+    me.dog=setTimeout(()=>{if(cur===me&&!me.got){me.done=true;end();try{r.abort()}catch{}live.hide();dlog(tag,"rien reconnu en 12 s");status(noSoundMsg(from)+rotate(from,r.lang),1)}},12000)};
   r.onresult=e=>{
+    if(!me.got){store.set("srok-"+from,r.lang);}
     me.got=true;clearTimeout(me.sil);me.sil=setTimeout(me.finish,+$("sil").value*1000);
-    const all=me.text=assemble(e.results);$("heard").textContent=all;status("");
+    const all=me.text=assemble(e.results);dlog(tag,"résultat : "+all);$("heard").textContent=all;status("");
     if(faceOn)$(side==="me"?"fBot":"fTop").textContent=all;
     preview(all,from,to);
   };
   r.onerror=e=>{
-    me.err=e.error;
+    me.err=e.error;dlog(tag,"erreur : "+e.error+(e.message?" ("+e.message+")":""));
     if(e.error==="not-allowed"||e.error==="service-not-allowed")status("Micro refusé. Voir Réglages › Micro muet",1);
     else if(e.error==="no-speech")status("Je n'ai rien entendu");
-    else if(e.error==="language-not-supported")status(L[from].name+" n'est pas reconnu sur cet appareil",1);
+    else if(e.error==="language-not-supported")status(L[from].name+" ("+r.lang+") n'est pas reconnu sur cet appareil."+rotate(from,r.lang),1);
     else if(e.error==="audio-capture")status("Micro occupé par une autre appli",1);
     else if(e.error!=="aborted")status("Erreur micro : "+e.error,1);
   };
-  r.onend=()=>{if(me.done)return;me.done=true;end();const t=me.text.trim();if(t)commit(t,side);else live.hide()};
-  try{r.start()}catch(e){me.done=true;end();live.hide();status("Micro non démarré, réessayez",1)}
+  r.onend=()=>{dlog(tag,"end");if(me.done)return;me.done=true;end();const t=me.text.trim();if(t)commit(t,side);else live.hide()};
+  try{r.start()}catch(e){dlog(tag,"échec start : "+(e&&e.message));me.done=true;end();live.hide();status("Micro non démarré, réessayez",1)}
 }
 $("micMe").onclick=$("fMicMe").onclick=()=>startRec("me");
 $("micThem").onclick=$("fMicThem").onclick=()=>startRec("them");
@@ -465,6 +493,36 @@ function fillVoices(){
 $("vsel").onchange=e=>store.set("voice-"+nl(S.them),e.target.value);
 $("vtest").onclick=()=>{const t=[...turns].reverse().find(t=>t.to===S.them);say(t?t.out:"你好，很高兴认识你",S.them,true)};
 $("setBtn").onclick=()=>{fillVoices();openSheet("setSheet")};
+function diagReport(){
+  const zh=voices.filter(v=>/^(zh|cmn|yue)/i.test(v.lang)).map(v=>v.name+" "+v.lang).join(", ")||"aucune";
+  return ["Appareil : "+navigator.userAgent,"Reconnaissance vocale : "+(SR?"oui":"NON")+" · iOS : "+(ios?"oui":"non"),
+    "Langues : "+S.me+" / "+S.them+" · code micro bleu utilisé : "+recLang(S.them)+(store.get("srok-"+S.them,"")?" (validé)":""),
+    "Voix chinoises : "+zh,"— Journal —"].concat(diag).join("\n");
+}
+function diagTest(code){
+  if(!SR){dlog("test","pas de reconnaissance vocale dans ce navigateur");return}
+  if(cur)cur.finish();
+  const r=new SR();r.lang=code;r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+  const tag="test "+code;let got=false;dlog(tag,"démarrage, parlez maintenant");
+  for(const ev of LOGEV)r["on"+ev]=()=>dlog(tag,ev);
+  r.onstart=()=>dlog(tag,"start (micro ouvert)");
+  r.onresult=e=>{const t=assemble(e.results);dlog(tag,"résultat : "+t);
+    if(!got){got=true;if(variants(S.them).includes(code)){store.set("srok-"+S.them,code);dlog(tag,"✓ ce code marche : il sera utilisé pour le micro bleu");paintDiag()}}};
+  r.onerror=e=>dlog(tag,"erreur : "+e.error+(e.message?" ("+e.message+")":""));
+  r.onend=()=>{clearTimeout(dog);dlog(tag,got?"fin":"fin, rien reconnu")};
+  const dog=setTimeout(()=>{try{r.stop()}catch{}},10000);
+  try{r.start()}catch(e){dlog(tag,"échec start : "+(e&&e.message))}
+}
+function paintDiag(){
+  const v=variants(S.them),okL=store.get("srok-"+S.them,"");
+  $("diagHelp").textContent="Touchez un code, puis faites dire « nǐ hǎo » (你好) en "+L[S.them].name+". Le code qui affiche un « résultat » sera gardé. Envoyez-moi une capture ou le rapport copié.";
+  $("diagBtns").innerHTML="";
+  for(const c of v){const b=document.createElement("button");b.className="chip"+(c===okL?" ok":"");b.textContent="Tester "+c;b.onclick=()=>diagTest(c);$("diagBtns").append(b)}
+  const fb=document.createElement("button");fb.className="chip";fb.textContent="Tester Français";fb.onclick=()=>diagTest(S.me);$("diagBtns").append(fb);
+  $("diagLog").textContent=diag.join("\n")||"(vide pour l'instant)";
+}
+$("diagBtn").onclick=()=>{closeSheets();paintDiag();openSheet("diagSheet")};
+$("diagCopy").onclick=()=>navigator.clipboard?.writeText(diagReport()).then(()=>{$("diagCopy").textContent="Rapport copié"},()=>{$("diagCopy").textContent="Copie impossible : faites une capture"});
 $("clear").onclick=()=>{turns=[];store.set("turns",turns);render();closeSheets()};
 
 /* Accueil (première ouverture) */

@@ -231,6 +231,50 @@ async function typeSend(page, text) { if (!(await page.locator('#form.on').count
     await ctx.close();
   });
 
+
+  await T('Mandarin : essai automatique d\'autres codes de langue', async () => {
+    const { ctx, page } = await setup(browser);
+    await tap(page, '#micThem'); await page.waitForTimeout(80);
+    ok((await sr(page)).lang === 'zh-CN', '1er essai : zh-CN');
+    await page.waitForTimeout(12300);
+    ok(/Prochain essai avec le code « cmn-Hans-CN »/.test(await status(page)), 'rien entendu → annonce le code suivant', await status(page));
+    await tap(page, '#micThem'); await page.waitForTimeout(80);
+    ok((await sr(page)).lang === 'cmn-Hans-CN', '2e essai : cmn-Hans-CN', await sr(page));
+    await page.evaluate(() => { const s = window.__srs.at(-1); s.error('language-not-supported'); s.end(); }); await page.waitForTimeout(100);
+    await tap(page, '#micThem'); await page.waitForTimeout(80);
+    ok((await sr(page)).lang === 'zh-Hans-CN', 'code refusé → 3e essai : zh-Hans-CN', await sr(page));
+    await emit(page, [['我想吃饭', true]]); await page.waitForTimeout(2200);
+    ok((await page.locator('.msg.them .dst').last().textContent()) === 'Je veux manger', 'ce code marche : traduction OK');
+    await page.reload(); await page.waitForTimeout(500);
+    await tap(page, '#micThem'); await page.waitForTimeout(80);
+    ok((await sr(page)).lang === 'zh-Hans-CN', 'le code qui marche est gardé (même après rechargement)', await sr(page));
+    await page.evaluate(() => window.__srs.at(-1).end()); await page.waitForTimeout(200);
+    await ctx.close();
+  });
+
+  await T('Diagnostic du micro', async () => {
+    const { ctx, page } = await setup(browser);
+    await tap(page, '#micThem'); await page.waitForTimeout(80);
+    await page.evaluate(() => { const s = window.__srs.at(-1); s.onaudiostart(); s.onsoundstart(); s.onspeechstart(); s.onnomatch(); s.end(); }); await page.waitForTimeout(100);
+    await tap(page, '#setBtn'); await page.waitForTimeout(300);
+    await tap(page, '#diagBtn'); await page.waitForTimeout(450);
+    ok(await page.locator('#diagSheet.on').count() === 1, 'la feuille de diagnostic s\'ouvre');
+    const log = await page.locator('#diagLog').textContent();
+    ok(/bleu zh-CN.*start/.test(log) && /speechstart/.test(log) && /nomatch/.test(log), 'le journal montre les étapes du micro bleu', log);
+    const btns = await page.locator('#diagBtns .chip').allTextContents();
+    ok(btns.join('|') === 'Tester zh-CN|Tester cmn-Hans-CN|Tester zh-Hans-CN|Tester zh|Tester Français', 'un bouton par code mandarin + Français', btns);
+    await page.locator('#diagBtns .chip', { hasText: 'zh-Hans-CN' }).click(); await page.waitForTimeout(80);
+    ok((await sr(page)).lang === 'zh-Hans-CN', 'le bouton lance un test avec ce code');
+    await emit(page, [['你好', true]]); await page.waitForTimeout(100);
+    ok(/résultat : 你好/.test(await page.locator('#diagLog').textContent()) && /ce code marche/.test(await page.locator('#diagLog').textContent()), 'résultat affiché et code validé');
+    ok(await page.locator('#diagBtns .chip.ok', { hasText: 'zh-Hans-CN' }).count() === 1, 'le code validé est surligné');
+    await page.evaluate(() => window.__srs.at(-1).end()); await page.waitForTimeout(100);
+    await page.click('#scrim', { position: { x: 20, y: 20 } }); await page.waitForTimeout(300);
+    await tap(page, '#micThem'); await page.waitForTimeout(80);
+    ok((await sr(page)).lang === 'zh-Hans-CN', 'le micro bleu utilise ensuite le code validé');
+    await ctx.close();
+  });
+
   await T('iPhone sans voix mandarin installée', async () => {
     const { ctx, page } = await setup(browser, { voices: 'iphoneNoMandarin' });
     await typeSend(page, 'Je veux manger'); await page.waitForTimeout(1200);
@@ -270,7 +314,7 @@ async function typeSend(page, text) { if (!(await page.locator('#form.on').count
 
   await T('Erreurs du micro', async () => {
     const { ctx, page } = await setup(browser);
-    for (const [err, re] of [['not-allowed', /Micro refusé/], ['language-not-supported', /Mandarin n'est pas reconnu/], ['audio-capture', /Micro occupé/], ['network', /Erreur micro : network/]]) {
+    for (const [err, re] of [['not-allowed', /Micro refusé/], ['language-not-supported', /Mandarin \(zh-CN\) n'est pas reconnu.*cmn-Hans-CN/], ['audio-capture', /Micro occupé/], ['network', /Erreur micro : network/]]) {
       await tap(page, '#micThem'); await page.waitForTimeout(60);
       await page.evaluate((e) => { const s = window.__srs.at(-1); s.error(e); s.end(); }, err); await page.waitForTimeout(150);
       ok(re.test(await status(page)), 'erreur « ' + err + ' » expliquée', await status(page));
