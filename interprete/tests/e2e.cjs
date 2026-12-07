@@ -192,6 +192,45 @@ async function typeSend(page, text) { if (!(await page.locator('#form.on').count
     await ctx.close();
   });
 
+
+  await T('iPhone : morceaux de phrase cumulés (bug « IlIl estIl est… » de la capture)', async () => {
+    const { ctx, page } = await setup(browser);
+    await tap(page, '#micMe'); await page.waitForTimeout(80);
+    // Exactement ce que Safari iOS envoie : plusieurs résultats non finaux, chacun reprenant le précédent
+    await emit(page, [['Il', false], ['Il est', false], ['Il est quelle heure', false], ["Il est quelle heure aujourd'hui", false]]);
+    await page.waitForTimeout(100);
+    ok((await page.locator('#heard').textContent()) === "Il est quelle heure aujourd'hui", 'texte entendu sans répétition', await page.locator('#heard').textContent());
+    await page.waitForTimeout(1500);
+    ok((await page.locator('.msg.me .src').last().textContent()).endsWith("Il est quelle heure aujourd'hui"), 'bulle envoyée sans répétition', await page.locator('.msg.me .src').last().textContent());
+    // Variante : résultats finaux cumulés + correction en cours de route
+    await tap(page, '#micMe'); await page.waitForTimeout(80);
+    await emit(page, [['Je veux', true], ['Je veux manger', true]]);
+    await emit(page, [['Je veux', true], ['Je veux manger', true], ['Je veux manger une pomme', false]]);
+    ok((await page.locator('#heard').textContent()) === 'Je veux manger une pomme', 'finals cumulés dédoublonnés', await page.locator('#heard').textContent());
+    await page.evaluate(() => window.__srs.at(-1).end()); await page.waitForTimeout(100);
+    await tap(page, '#micMe'); await page.waitForTimeout(80);
+    await emit(page, [['Où est la gare', false], ['Où est la garde du nord', false]]);
+    ok((await page.locator('#heard').textContent()) === 'Où est la garde du nord', 'correction de mot : on garde la dernière version', await page.locator('#heard').textContent());
+    await page.evaluate(() => window.__srs.at(-1).end()); await page.waitForTimeout(100);
+    await tap(page, '#micMe'); await page.waitForTimeout(80);
+    await emit(page, [['Bonjour', true], ['merci beaucoup', false]]);
+    ok((await page.locator('#heard').textContent()) === 'Bonjour merci beaucoup', 'deux phrases différentes : gardées toutes les deux', await page.locator('#heard').textContent());
+    await page.evaluate(() => window.__srs.at(-1).end()); await page.waitForTimeout(1300);
+    await ctx.close();
+  });
+
+  await T('iPhone : mandarin parlé en morceaux cumulés', async () => {
+    const { ctx, page } = await setup(browser);
+    await tap(page, '#micThem'); await page.waitForTimeout(80);
+    await emit(page, [['我', false], ['我想', false], ['我想吃', false], ['我想吃饭', false]]);
+    await page.waitForTimeout(2200);
+    ok((await page.locator('.msg.them .src').last().textContent()).endsWith('我想吃饭'), 'chinois sans répétition', await page.locator('.msg.them .src').last().textContent());
+    ok((await page.locator('.msg.them .dst').last().textContent()) === 'Je veux manger', 'traduit : « Je veux manger »');
+    const s = await spoken(page);
+    ok(s.at(-1)?.lang.startsWith('fr'), 'lu en français');
+    await ctx.close();
+  });
+
   await T('iPhone sans voix mandarin installée', async () => {
     const { ctx, page } = await setup(browser, { voices: 'iphoneNoMandarin' });
     await typeSend(page, 'Je veux manger'); await page.waitForTimeout(1200);
@@ -238,7 +277,9 @@ async function typeSend(page, text) { if (!(await page.locator('#form.on').count
       ok(await page.locator('#micThem.on').count() === 0 && await page.locator('#live.on').count() === 0, '  … micro et panneau refermés');
     }
     await tap(page, '#micThem'); await page.waitForTimeout(9300);
-    ok(/Aucun son reçu/.test(await status(page)), 'aucun son pendant 9 s → message', await status(page));
+    ok(await page.locator('#micThem.on').count() === 1, 'à 9 s le micro écoute encore (on laisse le temps de parler)');
+    await page.waitForTimeout(3000);
+    ok(/Aucun son reçu en Mandarin.*Chinois \(simplifié\)/.test(await status(page)), 'aucun son pendant 12 s → message avec la solution (clavier Chinois simplifié)', await status(page));
     await page.evaluate(() => { window.__srFailStart = true; });
     await tap(page, '#micThem'); await page.waitForTimeout(100);
     ok(/Micro non démarré/.test(await status(page)), 'échec du démarrage géré');
@@ -268,7 +309,7 @@ async function typeSend(page, text) { if (!(await page.locator('#form.on').count
     await emit(page, [['你好', true]]);
     await page.waitForTimeout(300);
     await emit(page, [['你好', true], ['多少钱', false]], 1);
-    ok((await page.locator('#heard').textContent()) === '你好 多少钱', 'phrases cumulées sans doublon', await page.locator('#heard').textContent());
+    ok((await page.locator('#heard').textContent()) === '你好多少钱', 'phrases cumulées sans doublon ni espace en chinois', await page.locator('#heard').textContent());
     await page.waitForTimeout(1400);
     const s = await spoken(page);
     ok(s.length === 1 && s[0].voice === 'French France|fr_FR', 'voix Android fr_FR (underscore) reconnue', s);

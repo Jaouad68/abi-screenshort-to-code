@@ -372,23 +372,46 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 let cur=null,faceOn=false;
 const btns=side=>side==="me"?[$("micMe"),$("fMicMe")]:[$("micThem"),$("fMicThem")];
+/* Assemble ce que le micro a entendu. Safari iPhone renvoie souvent des morceaux cumulés
+   (« Il », « Il est », « Il est quelle heure »…) : on garde le plus récent au lieu de les coller. */
+const CJK=/[぀-ヿ㐀-鿿가-힯]/;
+const squash=t=>t.toLowerCase().replace(/[\s.,!?;:'"«»。，！？、…-]/g,"");
+function assemble(results){
+  const parts=[];
+  for(let i=0;i<results.length;i++){
+    const t=String(results[i][0]?.transcript||"").trim();if(!t)continue;
+    if(parts.length){
+      const a=squash(parts[parts.length-1]),b=squash(t);
+      if(b.startsWith(a)){parts[parts.length-1]=t;continue}
+      if(a.startsWith(b))continue;
+      let k=0;while(k<a.length&&k<b.length&&a[k]===b[k])k++;
+      if(a.length&&k>=Math.min(a.length,b.length)*0.6&&k>=3){parts[parts.length-1]=t;continue}
+    }
+    parts.push(t);
+  }
+  return parts.reduce((acc,p)=>!acc?p:acc+(CJK.test(acc.slice(-1))&&CJK.test(p[0])?"":" ")+p,"");
+}
+const KBD={"zh-CN":"Chinois (simplifié)","zh-TW":"Chinois (traditionnel)","yue-HK":"Cantonais (traditionnel)"};
+function noSoundMsg(code){
+  if(!ios||code==="fr-FR")return "Aucun son reçu, réessayez";
+  return "Aucun son reçu en "+L[code].name+". Sur iPhone, ajoutez le clavier « "+(KBD[code]||L[code].name)+" » (Réglages › Général › Clavier › Claviers) et la dictée, puis réessayez. En secours : bouton clavier, micro du clavier.";
+}
 function startRec(side){
   if(!SR){status("Reconnaissance vocale indisponible : utilisez Safari ou Chrome",1);return}
   if(cur){cur.finish();return}
   if(window.speechSynthesis?.speaking)speechSynthesis.cancel();
   const from=side==="me"?S.me:S.them,to=side==="me"?S.them:S.me;
   const r=new SR();r.lang=(ios&&from==="yue-HK")?"zh-HK":from;r.interimResults=true;r.continuous=!ios;r.maxAlternatives=1;
-  const me={r,side,fin:"",int:"",got:false,done:false,sil:0,dog:0};cur=me;
+  const me={r,side,text:"",got:false,done:false,sil:0,dog:0};cur=me;
   btns(side).forEach(b=>b.classList.add("on"));live.show(side);status("Ouverture du micro…");
   if(faceOn)$(side==="me"?"fBot":"fTop").textContent="…";
   const end=()=>{lastMicEnd=Date.now();clearTimeout(me.sil);clearTimeout(me.dog);btns(side).forEach(b=>b.classList.remove("on"));if(cur===me)cur=null};
-  me.finish=()=>{if(me.done)return;me.done=true;end();try{r.stop()}catch{}const t=(me.fin+" "+me.int).trim();if(t)commit(t,side);else{live.hide();status("")}};
+  me.finish=()=>{if(me.done)return;me.done=true;end();try{r.stop()}catch{}const t=me.text.trim();if(t)commit(t,side);else{live.hide();status("")}};
   r.onstart=()=>{if(cur!==me)return;status("Parlez…");clearTimeout(me.dog);
-    me.dog=setTimeout(()=>{if(cur===me&&!me.got){me.done=true;end();try{r.abort()}catch{}live.hide();status("Aucun son reçu, réessayez",1)}},9000)};
+    me.dog=setTimeout(()=>{if(cur===me&&!me.got){me.done=true;end();try{r.abort()}catch{}live.hide();status(noSoundMsg(from),1)}},12000)};
   r.onresult=e=>{
-    me.got=true;me.int="";clearTimeout(me.sil);me.sil=setTimeout(me.finish,+$("sil").value*1000);
-    for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)me.fin+=(me.fin&&!/\s$/.test(me.fin)?" ":"")+t;else me.int+=t}
-    const all=(me.fin+" "+me.int).trim();$("heard").textContent=all;status("");
+    me.got=true;clearTimeout(me.sil);me.sil=setTimeout(me.finish,+$("sil").value*1000);
+    const all=me.text=assemble(e.results);$("heard").textContent=all;status("");
     if(faceOn)$(side==="me"?"fBot":"fTop").textContent=all;
     preview(all,from,to);
   };
@@ -400,7 +423,7 @@ function startRec(side){
     else if(e.error==="audio-capture")status("Micro occupé par une autre appli",1);
     else if(e.error!=="aborted")status("Erreur micro : "+e.error,1);
   };
-  r.onend=()=>{if(me.done)return;me.done=true;end();const t=(me.fin+" "+me.int).trim();if(t)commit(t,side);else live.hide()};
+  r.onend=()=>{if(me.done)return;me.done=true;end();const t=me.text.trim();if(t)commit(t,side);else live.hide()};
   try{r.start()}catch(e){me.done=true;end();live.hide();status("Micro non démarré, réessayez",1)}
 }
 $("micMe").onclick=$("fMicMe").onclick=()=>startRec("me");
