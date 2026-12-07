@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Appartement en 3D</title>
+  <meta name="claude:search" content="Maquette 3D interactive d'un appartement de deux chambres d'environ 74 m², reconstruite à partir d'un plan d'architecte. On tourne autour, on visite pièce par pièce, on ouvre les portes et on survole chaque meuble pour le nommer. Rendu de maquette claire avec ombres douces, mode nuit éclairé par les lampes et visite à hauteur d'yeux. Aussi appelé plan 3D, visite virtuelle ou modélisation d'intérieur." />
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.min.js" } }
+  </script>
+</head>
+<body>
+  <main class="stage">
+    <canvas id="scene" aria-label="Maquette 3D de l'appartement"></canvas>
+    <div id="labels" aria-hidden="true"></div>
+
+    <header class="card head">
+      <h1>Appartement 2 chambres</h1>
+      <p>74 m² (797 sq ft) · 2 chambres · séjour, cuisine ouverte, balcon</p>
+    </header>
+
+    <nav class="card rooms" aria-label="Pièces">
+      <div class="rooms-row" id="rooms"></div>
+    </nav>
+
+    <div class="card tools" role="toolbar" aria-label="Affichage">
+      <button data-act="view" aria-pressed="false" title="Vue du dessus">Plan</button>
+      <button data-act="walls" aria-pressed="false" title="Abaisser les murs">Murs bas</button>
+      <button data-act="furn" aria-pressed="true" title="Afficher les meubles">Meubles</button>
+      <button data-act="night" aria-pressed="false" title="Mode nuit">Nuit</button>
+      <button data-act="walk" aria-pressed="false" title="Visite à hauteur d'yeux">Visite</button>
+      <button data-act="reset" title="Revenir à la vue d'ensemble">Ensemble</button>
+    </div>
+
+    <p class="card hint" id="hint">Glisser pour tourner · molette ou pincer pour zoomer · cliquer une porte pour l'ouvrir</p>
+    <div class="tip" id="tip" hidden></div>
+    <div class="loading" id="loading">Chargement de la maquette…</div>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

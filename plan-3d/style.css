@@ -1,0 +1,47 @@
+/*
+VOICE: calme, précis, comme une maquette d'architecte posée sur une table.
+IDEA: la maquette en carton-plume blanc qu'on fait tourner devant un client.
+PICTURE: l'appartement en 3D occupe tout l'écran, l'interface flotte en cartes discrètes.
+COLOUR and TYPE: fond gris galet, encre vert-noir, accent bleu cobalt ; Inter / système.
+LAYOUT: titre en haut à gauche, outils en haut à droite, pièces en bas, empilé sur mobile.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#e9e7e2,#14181a);--card:light-dark(rgba(255,255,255,.86),rgba(24,30,32,.86));--ink:light-dark(#18211f,#e8ecea);--mute:light-dark(#5b6663,#9aa6a2);--line:light-dark(rgba(24,33,31,.12),rgba(232,236,234,.14));--acc:#2f5bff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+.stage{position:fixed;inset:0}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;left:0;top:0;transform:translate(-50%,-50%);font-size:12px;font-weight:600;letter-spacing:.01em;padding:3px 8px;border-radius:999px;background:var(--card);color:var(--ink);border:1px solid var(--line);white-space:nowrap;pointer-events:auto;cursor:pointer;transition:opacity .2s}
+.lbl:hover{border-color:var(--acc)}
+.card{position:absolute;background:var(--card);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.08)}
+.head{top:16px;left:16px;padding:12px 16px;max-width:min(360px,calc(100% - 32px))}
+.head h1{margin:0;font-size:20px;line-height:1.1;letter-spacing:-.01em}
+.head p{margin:4px 0 0;color:var(--mute);font-size:13px}
+.tools{top:16px;right:16px;display:flex;flex-wrap:wrap;gap:6px;padding:6px;max-width:calc(100% - 32px)}
+button{font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;min-height:40px;padding:0 12px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,.lbl:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.rooms{left:16px;right:16px;bottom:16px;padding:6px}
+.rooms-row{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}
+.rooms-row::-webkit-scrollbar{display:none}
+.rooms-row button{flex:none;scroll-snap-align:start;white-space:nowrap}
+.rooms-row button span{color:var(--mute);font-weight:500;margin-left:6px}
+.rooms-row button[aria-pressed=true] span{color:rgba(255,255,255,.8)}
+.hint{left:50%;transform:translateX(-50%);bottom:76px;margin:0;padding:6px 12px;font-size:13px;color:var(--mute);white-space:nowrap;transition:opacity .4s}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;font-weight:600;padding:5px 9px;border-radius:8px;transform:translate(12px,12px);white-space:nowrap}
+.tip small{display:block;font-weight:500;opacity:.75}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-weight:600;background:var(--bg);transition:opacity .4s}
+.loading.done{opacity:0;pointer-events:none}
+@media (max-width:700px){
+  .head{right:16px;max-width:none;padding:10px 14px}
+  .head h1{font-size:17px}
+  .tools{top:auto;bottom:72px;left:16px;right:16px;justify-content:center}
+  .tools{flex-wrap:nowrap;gap:4px}
+  .tools button{flex:1 1 0;padding:0 2px;font-size:12px}
+  .hint{display:none}
+  .lbl{font-size:11px;padding:2px 6px}
+}
+@media (prefers-reduced-motion:reduce){.hint,.loading,.lbl{transition:none}}
