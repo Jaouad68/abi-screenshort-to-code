@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Interprète</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Interprète">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0c0c0e">
+<link rel="apple-touch-icon" href="/icon.png">
+<link rel="icon" href="/icon.png">
+<link rel="manifest" href="/manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Interprète : sombre et profond, deux couleurs pour deux voix (vermillon = moi, cobalt = l'autre) */
+:root{--bg:#0c0c0e;--bg2:#16161a;--bg3:#1f1f25;--ink:#f4f2ee;--mute:#9b98a3;--line:#2a2a31;--me:#ff5a36;--them:#4f6bff;--glass:rgba(22,22,26,.78);--r:22px;--safeT:env(safe-area-inset-top);--safeB:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,-apple-system,system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+textarea,input{-webkit-user-select:text;user-select:text}
+:focus-visible{outline:2px solid var(--them);outline-offset:2px}
+svg{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.app{height:100dvh;display:grid;grid-template-rows:auto auto 1fr auto;max-width:720px;margin:auto;position:relative}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+<style>
+.bar{display:flex;align-items:center;justify-content:space-between;padding:calc(var(--safeT) + 10px) 18px 6px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.01em}
+.logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--me),#ff8a3d 55%,var(--them));display:grid;place-items:center}
+.ib{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--bg2);color:var(--ink)}
+.ib svg{width:20px;height:20px}
+.langs{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);gap:8px;align-items:center;padding:8px 16px 10px}
+.lp{display:flex;align-items:center;gap:10px;background:var(--bg2);border-radius:16px;padding:10px 12px;min-height:56px;text-align:start;border:1px solid var(--line);transition:transform .15s}
+.lp:active{transform:scale(.97)}
+.lp .fl{font-size:24px;line-height:1}
+.lp b{display:block;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lp small{display:block;font-size:12px;color:var(--mute)}
+.lp.me{box-shadow:inset 3px 0 0 var(--me)}.lp.them{box-shadow:inset 3px 0 0 var(--them)}
+.sw{width:44px;height:44px;border-radius:50%;background:var(--bg3);display:grid;place-items:center;transition:transform .3s}
+.sw.spin{transform:rotate(180deg)}
+</style>
+<header class="bar">
+  <div class="brand"><span class="logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 9h7M4 13h4M14 7l3 10M20 7l-3 10M15 13h4"/></svg></span>Interprète</div>
+  <div style="display:flex;gap:8px">
+    <button class="ib" id="faceBtn" aria-label="Mode face à face"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M4 12h16M9 7.5h6M9 16.5h6"/></svg></button>
+    <button class="ib" id="setBtn" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+  </div>
+</header>
+<div class="langs">
+  <button class="lp me" id="lpMe"><span class="fl" id="flMe"></span><span><small>Moi</small><b id="nmMe"></b></span></button>
+  <button class="sw" id="swap" aria-label="Inverser les langues"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg></button>
+  <button class="lp them" id="lpThem"><span class="fl" id="flThem"></span><span><small>Interlocuteur</small><b id="nmThem"></b></span></button>
+</div>
+
+<style>
+.log{overflow-y:auto;padding:8px 16px 16px;-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:18px 8px 8px}
+.hero svg{width:min(62vw,240px);height:auto}
+.hero h2{font-size:clamp(26px,7vw,34px);line-height:1.08;margin:18px 0 8px;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+.hero p{color:var(--mute);margin:0 0 18px;max-width:34ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-size:14px;font-weight:600;transition:transform .12s,background .2s}
+.chip:active{transform:scale(.95);background:var(--bg3)}
+.day{text-align:center;color:var(--mute);font-size:12px;margin:6px 0 12px}
+.msg{max-width:86%;margin:0 0 14px;animation:in .35s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes in{from{opacity:0;transform:translateY(10px) scale(.98)}}
+.msg.me{margin-inline-start:auto}
+.bub{border-radius:var(--r);padding:12px 16px 10px;background:var(--bg2);border:1px solid var(--line)}
+.me .bub{border-bottom-right-radius:8px;background:linear-gradient(180deg,#26201f,#1d1918);border-color:#3a2a26}
+.them .bub{border-bottom-left-radius:8px;background:linear-gradient(180deg,#1d2030,#17192a);border-color:#2b3150}
+.src{font-size:14px;color:var(--mute);margin:0 0 4px}
+.dst{font-size:clamp(20px,5.4vw,24px);line-height:1.28;font-weight:700;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+.meta{display:flex;align-items:center;gap:2px;margin-top:6px;padding:0 4px}
+.me .meta{justify-content:flex-end}
+.meta span{font-size:12px;color:var(--mute);margin-inline-end:auto;padding-inline:4px}
+.me .meta span{margin-inline-end:0;margin-inline-start:auto;order:9}
+.mb{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--mute)}
+.mb:active{background:var(--bg3);color:var(--ink)}
+.mb svg{width:18px;height:18px}
+.mb.play{color:var(--ink)}
+</style>
+<main class="log" id="log" aria-live="polite"></main>
+
+<style>
+.dock{padding:10px 16px calc(var(--safeB) + 12px);background:linear-gradient(180deg,transparent,var(--bg) 22%);position:relative}
+.live{position:absolute;inset-inline:12px;bottom:calc(100% - 6px);background:var(--glass);backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4);border:1px solid var(--line);border-radius:26px;padding:16px 18px;transform:translateY(16px);opacity:0;pointer-events:none;transition:.3s cubic-bezier(.2,.9,.3,1)}
+.live.on{transform:none;opacity:1;pointer-events:auto}
+.live .who{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--mute)}
+.live .dot{width:8px;height:8px;border-radius:50%;background:var(--me);animation:pl 1.2s infinite}
+.live.them .dot{background:var(--them)}
+@keyframes pl{50%{opacity:.3}}
+.live .heard{font-size:16px;color:var(--mute);margin:8px 0 4px;min-height:1.4em}
+.live .tr{font-size:clamp(22px,6vw,28px);font-weight:800;line-height:1.2;min-height:1.2em}
+.wave{display:flex;gap:4px;align-items:center;height:26px;margin-inline-start:auto}
+.wave i{width:4px;border-radius:4px;background:var(--me);height:30%;animation:wv 1s ease-in-out infinite}
+.live.them .wave i{background:var(--them)}
+.wave i:nth-child(2){animation-delay:.15s}.wave i:nth-child(3){animation-delay:.3s}.wave i:nth-child(4){animation-delay:.45s}.wave i:nth-child(5){animation-delay:.6s}
+@keyframes wv{50%{height:100%}}
+.mics{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px}
+.mic{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--mute)}
+.mic .ring{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;color:#fff;position:relative;transition:transform .15s}
+.mic:active .ring{transform:scale(.93)}
+.mic.me .ring{background:radial-gradient(circle at 35% 30%,#ff8a64,var(--me));box-shadow:0 10px 30px rgba(255,90,54,.35)}
+.mic.them .ring{background:radial-gradient(circle at 35% 30%,#8196ff,var(--them));box-shadow:0 10px 30px rgba(79,107,255,.35)}
+.mic .ring svg{width:30px;height:30px}
+.mic.on .ring::before,.mic.on .ring::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid currentColor;animation:rp 1.6s ease-out infinite}
+.mic.me.on .ring::before,.mic.me.on .ring::after{color:var(--me)}.mic.them.on .ring::before,.mic.them.on .ring::after{color:var(--them)}
+.mic.on .ring::after{animation-delay:.8s}
+@keyframes rp{to{transform:scale(1.6);opacity:0}}
+.kb{width:52px;height:52px;border-radius:50%;background:var(--bg2);border:1px solid var(--line);display:grid;place-items:center;color:var(--ink)}
+.kb svg{width:22px;height:22px}
+.type{display:none;gap:8px;margin-bottom:12px}
+.type.on{display:flex}
+.type textarea{flex:1;resize:none;font-size:16px;min-height:50px;max-height:120px;padding:13px 16px;border-radius:18px;border:1px solid var(--line);background:var(--bg2)}
+.send{width:50px;border-radius:16px;background:var(--ink);color:var(--bg);display:grid;place-items:center}
+.status{text-align:center;font-size:12px;color:var(--mute);min-height:16px;margin-top:8px}
+.status.err{color:var(--me)}
+</style>
+<footer class="dock">
+  <div class="live" id="live"><div class="who"><span class="dot"></span><span id="liveWho">J'écoute</span><span class="wave"><i></i><i></i><i></i><i></i><i></i></span></div><div class="heard" id="heard"></div><div class="tr" id="liveTr" dir="auto"></div></div>
+  <form class="type" id="form"><textarea id="txt" rows="1" placeholder="Écrivez ou dictez…" aria-label="Texte à traduire"></textarea><button class="send" type="submit" aria-label="Traduire"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
+  <div class="mics">
+    <button class="mic me" id="micMe"><span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span id="mlMe">Français</span></button>
+    <button class="kb" id="kbBtn" aria-label="Clavier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8"/></svg></button>
+    <button class="mic them" id="micThem"><span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span id="mlThem">Mandarin</span></button>
+  </div>
+  <div class="status" id="status"></div>
+</footer>
+</div>
+
+<style>
+.face{position:fixed;inset:0;z-index:20;background:var(--bg);display:none;grid-template-rows:1fr 1fr}
+.face.on{display:grid}
+.pane{display:flex;flex-direction:column;justify-content:space-between;padding:22px 22px calc(var(--safeB) + 18px);position:relative}
+.pane.top{transform:rotate(180deg);background:linear-gradient(180deg,#151831,var(--bg));padding-bottom:22px}
+.pane.bot{background:linear-gradient(0deg,#2a1915,var(--bg));border-top:1px solid var(--line)}
+.pane .pl{font-size:13px;font-weight:700;color:var(--mute);display:flex;justify-content:space-between;align-items:center}
+.pane .big{font-size:clamp(26px,7.5vw,40px);line-height:1.15;font-weight:800;text-wrap:balance;overflow-wrap:anywhere;overflow:auto;max-height:52%}
+.pane .hint{color:var(--mute);font-weight:600}
+.pane .row{display:flex;align-items:center;justify-content:space-between}
+.pane .mic .ring{width:84px;height:84px}
+.fclose{position:absolute;inset-inline-end:16px;top:calc(50% - 21px);z-index:2}
+</style>
+<section class="face" id="face" aria-label="Mode face à face">
+  <div class="pane top"><div class="pl"><span id="fTopL"></span></div><div class="big" id="fTop" dir="auto"><span class="hint">Touchez le micro et parlez</span></div><div class="row"><span></span><button class="mic them" id="fMicThem"><span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span></button></div></div>
+  <button class="ib fclose" id="faceClose" aria-label="Quitter le face à face"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="pane bot"><div class="pl"><span id="fBotL"></span></div><div class="big" id="fBot" dir="auto"><span class="hint">Touchez le micro et parlez</span></div><div class="row"><button class="mic me" id="fMicMe"><span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span></button><span class="status" id="fStatus"></span></div></div>
+</section>
+
+<style>
+.scrim{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;inset-inline:0;bottom:0;z-index:31;max-width:720px;margin:auto;background:var(--bg2);border-radius:28px 28px 0 0;padding:10px 18px calc(var(--safeB) + 18px);max-height:86dvh;display:flex;flex-direction:column;transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.9,.3,1)}
+.sheet.on{transform:none}
+.grab{width:40px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 12px}
+.sheet h3{margin:0 0 12px;font-size:20px;font-weight:800}
+.search{width:100%;font-size:16px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg3);margin-bottom:10px}
+.list{overflow-y:auto;margin:0 -6px}
+.li{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border-radius:14px;text-align:start;font-size:16px;font-weight:600}
+.li:active,.li.sel{background:var(--bg3)}
+.li .fl{font-size:24px}.li small{margin-inline-start:auto;color:var(--mute);font-weight:500;font-size:13px}
+.li.sel small::after{content:" ✓";color:var(--ink)}
+.set{display:grid;gap:4px;overflow-y:auto}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 4px;border-bottom:1px solid var(--line)}
+.srow b{font-weight:600;display:block}.srow small{color:var(--mute);font-size:13px;display:block}
+.tog{appearance:none;-webkit-appearance:none;width:52px;height:32px;border-radius:32px;background:var(--line);position:relative;flex:none;transition:background .2s}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .2s}
+.tog:checked{background:#34c759}.tog:checked::after{transform:translateX(20px)}
+input[type=range]{width:140px;accent-color:var(--me)}
+.vsel{font-size:15px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg3);max-width:180px}
+.btn{background:var(--ink);color:var(--bg);border-radius:16px;padding:15px 18px;font-weight:700;font-size:16px;width:100%;margin-top:14px}
+.btn.ghost{background:var(--bg3);color:var(--ink)}
+.note{font-size:14px;color:var(--mute);line-height:1.5;margin:12px 4px 0}
+.note b{color:var(--ink)}
+</style>
+<div class="scrim" id="scrim"></div>
+<section class="sheet" id="langSheet" role="dialog" aria-label="Choisir une langue"><div class="grab"></div><h3 id="langTitle">Langue</h3><input class="search" id="lsearch" placeholder="Rechercher une langue" autocomplete="off"><div class="list" id="llist"></div></section>
+<section class="sheet" id="setSheet" role="dialog" aria-label="Réglages"><div class="grab"></div><h3>Réglages</h3>
+  <div class="set">
+    <label class="srow"><span><b>Lecture à voix haute</b><small>Lit chaque traduction</small></span><input type="checkbox" class="tog" id="speak"></label>
+    <div class="srow"><span><b>Débit de la voix</b><small id="rateV">0,95</small></span><input type="range" id="rate" min="0.7" max="1.2" step="0.05"></div>
+    <div class="srow"><span><b>Voix</b><small id="vLangL">Interlocuteur</small></span><select class="vsel" id="vsel"></select></div>
+    <div class="srow"><span><b>Fin de phrase après</b><small id="silV">0,7 s de silence</small></span><input type="range" id="sil" min="0.5" max="1.6" step="0.1"></div>
+    <label class="srow"><span><b>Envoi automatique du texte</b><small>Traduit le texte dicté au clavier à la pause</small></span><input type="checkbox" class="tog" id="auto"></label>
+    <button class="btn ghost" id="vtest" type="button">Tester la voix</button>
+    <button class="btn ghost" id="clear" type="button">Effacer la conversation</button>
+    <p class="note"><b>Voix plus humaine :</b> Réglages de l'iPhone › Accessibilité › Contenu énoncé › Voix : téléchargez une voix « Premium » pour chaque langue.<br><b>Micro muet ?</b> Activez Siri et la dictée (Réglages › Général › Clavier), autorisez le micro pour Safari, puis rechargez. Le micro du clavier fonctionne toujours en secours.</p>
+  </div>
+</section>
+<section class="sheet" id="welcome" role="dialog" aria-label="Bienvenue"><div class="grab"></div>
+  <h3>Bienvenue dans Interprète</h3>
+  <p class="note" style="margin-top:0">Parlez, la traduction s'écrit en direct puis se lit à voix haute.</p>
+  <div class="set">
+    <div class="srow"><span><b>Micro rouge : vous</b><small>Parlez dans votre langue, l'autre entend la sienne.</small></span></div>
+    <div class="srow"><span><b>Micro bleu : votre interlocuteur</b><small>Il parle dans sa langue, vous lisez et entendez la vôtre.</small></span></div>
+    <div class="srow"><span><b>Face à face</b><small>Posez le téléphone entre vous : chacun lit sa moitié d'écran.</small></span></div>
+  </div>
+  <button class="btn" id="go">Commencer</button>
+</section>
+
+<script>
+{
+// [reconnaissance, traduction, nom, drapeau]
+const LANGS=[["fr-FR","fr","Français","🇫🇷"],["en-US","en","Anglais","🇺🇸"],["en-GB","en","Anglais (UK)","🇬🇧"],["es-ES","es","Espagnol","🇪🇸"],["ar-SA","ar","Arabe","🇸🇦"],["ar-MA","ar","Arabe (Maroc)","🇲🇦"],["zh-CN","zh-CN","Mandarin","🇨🇳"],["zh-TW","zh-TW","Chinois (Taïwan)","🇹🇼"],["yue-HK","zh-TW","Cantonais","🇭🇰"],["de-DE","de","Allemand","🇩🇪"],["it-IT","it","Italien","🇮🇹"],["pt-PT","pt","Portugais","🇵🇹"],["pt-BR","pt","Portugais (Brésil)","🇧🇷"],["ru-RU","ru","Russe","🇷🇺"],["tr-TR","tr","Turc","🇹🇷"],["ja-JP","ja","Japonais","🇯🇵"],["ko-KR","ko","Coréen","🇰🇷"],["hi-IN","hi","Hindi","🇮🇳"],["nl-NL","nl","Néerlandais","🇳🇱"],["pl-PL","pl","Polonais","🇵🇱"],["uk-UA","uk","Ukrainien","🇺🇦"],["ro-RO","ro","Roumain","🇷🇴"],["el-GR","el","Grec","🇬🇷"],["sv-SE","sv","Suédois","🇸🇪"],["vi-VN","vi","Vietnamien","🇻🇳"],["th-TH","th","Thaï","🇹🇭"],["id-ID","id","Indonésien","🇮🇩"],["he-IL","iw","Hébreu","🇮🇱"],["fa-IR","fa","Persan","🇮🇷"],["ur-PK","ur","Ourdou","🇵🇰"]];
+const L=Object.fromEntries(LANGS.map(l=>[l[0],{tr:l[1],name:l[2],fl:l[3]}]));
+const PHRASES=["Bonjour, enchanté","Merci beaucoup","Combien ça coûte ?","Où sont les toilettes ?","Je ne comprends pas","Pouvez-vous répéter ?","L'addition, s'il vous plaît","Je cherche un taxi"];
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem("interp-"+k))??d}catch{return d}},set(k,v){try{localStorage.setItem("interp-"+k,JSON.stringify(v))}catch{}}};
+const S={me:store.get("mine","fr-FR"),them:store.get("theirs","zh-CN")};
+if(!L[S.me])S.me="fr-FR";if(!L[S.them])S.them="zh-CN";
+let turns=store.get("turns",[]);
+const log=$("log");
+const status=(t,err)=>{for(const id of["status","fStatus"]){$(id).textContent=t||"";$(id).className="status"+(err?" err":"")}};
+const ICON={play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>',copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>'};
+
+/* Langues */
+function paintLangs(){
+  $("flMe").textContent=L[S.me].fl;$("nmMe").textContent=L[S.me].name;$("mlMe").textContent=L[S.me].name;
+  $("flThem").textContent=L[S.them].fl;$("nmThem").textContent=L[S.them].name;$("mlThem").textContent=L[S.them].name;
+  $("fTopL").textContent=L[S.them].fl+" "+L[S.them].name;$("fBotL").textContent=L[S.me].fl+" "+L[S.me].name;
+  store.set("mine",S.me);store.set("theirs",S.them);
+}
+let pickFor="me";
+function openSheet(id){$("scrim").classList.add("on");$(id).classList.add("on")}
+function closeSheets(){$("scrim").classList.remove("on");document.querySelectorAll(".sheet").forEach(s=>s.classList.remove("on"))}
+$("scrim").onclick=closeSheets;
+function fillList(q=""){
+  const n=q.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+  const cur=S[pickFor];$("llist").innerHTML="";
+  for(const [c,,name,fl] of LANGS){
+    if(n&&!name.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").includes(n))continue;
+    const b=document.createElement("button");b.className="li"+(c===cur?" sel":"");
+    const f=document.createElement("span");f.className="fl";f.textContent=fl;
+    const t=document.createElement("span");t.textContent=name;
+    const s=document.createElement("small");s.textContent=c;
+    b.append(f,t,s);b.onclick=()=>{const o=pickFor==="me"?"them":"me";if(c===S[o])S[o]=S[pickFor];S[pickFor]=c;paintLangs();closeSheets()};
+    $("llist").append(b);
+  }
+}
+const openLang=w=>{pickFor=w;$("langTitle").textContent=w==="me"?"Ma langue":"Langue de l'interlocuteur";$("lsearch").value="";fillList();openSheet("langSheet")};
+$("lpMe").onclick=()=>openLang("me");$("lpThem").onclick=()=>openLang("them");
+$("lsearch").oninput=e=>fillList(e.target.value);
+$("swap").onclick=()=>{[S.me,S.them]=[S.them,S.me];paintLangs();$("swap").classList.toggle("spin")};
+
+/* Traduction */
+const cache=new Map();
+async function translate(text,from,to,signal){
+  const k=from+"|"+to+"|"+text;if(cache.has(k))return cache.get(k);
+  let out="";
+  try{
+    const u="https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl="+encodeURIComponent(L[from].tr)+"&tl="+encodeURIComponent(L[to].tr)+"&q="+encodeURIComponent(text);
+    const r=await fetch(u,{signal});if(!r.ok)throw 0;
+    const j=await r.json();out=(j[0]||[]).map(x=>x[0]).join("");
+  }catch(e){
+    if(e?.name==="AbortError")throw e;
+    const u="https://api.mymemory.translated.net/get?langpair="+encodeURIComponent(L[from].tr+"|"+L[to].tr)+"&q="+encodeURIComponent(text.slice(0,480));
+    const r=await fetch(u,{signal});const j=await r.json();out=j?.responseData?.translatedText||"";
+  }
+  if(out)cache.set(k,out);return out;
+}
+
+/* Voix */
+let voices=[];const loadV=()=>{voices=window.speechSynthesis?.getVoices()||[];fillVoices()};
+const ROBOT=/albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|junior|ralph|fred|kathy|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley|compact/i;
+const nl=s=>String(s).toLowerCase().replace("_","-");
+function pickVoice(code){
+  const b=nl(code),base=b.split("-")[0],pref=store.get("voice-"+base,"");
+  const list=voices.filter(v=>nl(v.lang).split("-")[0]===base);
+  if(pref){const v=list.find(v=>v.voiceURI===pref);if(v)return v}
+  const sc=v=>(/premium/i.test(v.name)?40:0)+(/enhanced|amélior|neural|natural/i.test(v.name)?25:0)+(/siri/i.test(v.name)?15:0)+(/google/i.test(v.name)?12:0)+(nl(v.lang)===b?5:0)+(v.localService?2:0)-(ROBOT.test(v.name)?100:0);
+  return list.sort((x,y)=>sc(y)-sc(x))[0];
+}
+let lastMicEnd=0,speakTimer=0;
+function chunks(t){const parts=t.replace(/\s+/g," ").match(/[^.!?。！？؟…]+[.!?。！？؟…]*\s*/g)||[t];const out=[];for(const p of parts){const q=p.trim();if(!q)continue;if(out.length&&(out[out.length-1]+q).length<120)out[out.length-1]+=" "+q;else out.push(q)}return out}
+function say(text,code,force){
+  if(!window.speechSynthesis||!text||(!force&&!$("speak").checked))return;
+  clearTimeout(speakTimer);speechSynthesis.cancel();
+  speakTimer=setTimeout(()=>{
+    const v=pickVoice(code),rate=+$("rate").value;
+    for(const c of chunks(text)){const u=new SpeechSynthesisUtterance(c);if(v)u.voice=v;u.lang=v?.lang||code;u.rate=rate;u.pitch=1;speechSynthesis.speak(u)}
+  },Math.max(60,250-(Date.now()-lastMicEnd)));
+}
+if(window.speechSynthesis){loadV();speechSynthesis.onvoiceschanged=loadV}
+
+/* Affichage */
+const hm=ts=>new Date(ts).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+function bubble(t){
+  const d=document.createElement("div");d.className="msg "+t.side;
+  const b=document.createElement("div");b.className="bub";
+  const s=document.createElement("p");s.className="src";s.textContent=L[t.from].fl+"  "+t.text;
+  const x=document.createElement("div");x.className="dst";x.dir="auto";x.lang=L[t.to].tr;x.textContent=t.out;
+  b.append(s,x);
+  const m=document.createElement("div");m.className="meta";
+  const tm=document.createElement("span");tm.textContent=L[t.to].fl+" "+(t.at?hm(t.at):"");
+  const mk=(ic,lab,fn,cls)=>{const k=document.createElement("button");k.className="mb "+(cls||"");k.innerHTML=ICON[ic];k.setAttribute("aria-label",lab);k.onclick=fn;return k};
+  m.append(tm,mk("play","Réécouter",()=>say(t.out,t.to,true),"play"),mk("copy","Copier",()=>navigator.clipboard?.writeText(t.out).then(()=>status("Copié"),()=>status("Copie impossible",1))),mk("share","Partager",()=>{if(navigator.share)navigator.share({text:t.out}).catch(()=>{});else navigator.clipboard?.writeText(t.out).then(()=>status("Copié"))}));
+  d.append(b,m);return d;
+}
+function hero(){
+  const h=document.createElement("div");h.className="hero";
+  h.innerHTML='<svg viewBox="0 0 240 170" fill="none"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff8a64"/><stop offset="1" stop-color="#ff5a36"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8196ff"/><stop offset="1" stop-color="#4f6bff"/></linearGradient></defs><path d="M20 30a22 22 0 0 1 22-22h88a22 22 0 0 1 22 22v40a22 22 0 0 1-22 22H62l-26 20 4-20a22 22 0 0 1-20-22z" fill="url(#g1)"/><path d="M220 82a22 22 0 0 0-22-22h-88a22 22 0 0 0-22 22v40a22 22 0 0 0 22 22h68l26 20-4-20a22 22 0 0 0 20-22z" fill="url(#g2)" opacity=".96"/><text x="86" y="60" text-anchor="middle" font-family="Figtree" font-weight="800" font-size="30" fill="#fff">Bonjour</text><text x="154" y="113" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="30" fill="#fff">你好</text></svg><h2>Parlez. Le monde vous comprend.</h2><p>Touchez le micro rouge pour vous, le bleu pour votre interlocuteur. Ou essayez une phrase :</p>';
+  const c=document.createElement("div");c.className="chips";
+  for(const p of PHRASES){const b=document.createElement("button");b.className="chip";b.textContent=p;b.onclick=()=>commit(p,"me");c.append(b)}
+  h.append(c);return h;
+}
+function render(){
+  log.innerHTML="";
+  if(!turns.length){log.append(hero());return}
+  const d=document.createElement("div");d.className="day";d.textContent="Aujourd'hui";log.append(d);
+  turns.forEach(t=>log.append(bubble(t)));
+  requestAnimationFrame(()=>log.scrollTop=log.scrollHeight);
+}
+function paintFace(){
+  const t=turns[turns.length-1];if(!t)return;
+  const forThem=t.side==="me"?t.out:t.text,forMe=t.side==="me"?t.text:t.out;
+  $("fTop").textContent=forThem;$("fBot").textContent=forMe;
+}
+const live={show(side){const e=$("live");e.className="live on "+side;$("liveWho").textContent=(side==="me"?"Vous":"Interlocuteur")+" · "+L[side==="me"?S.me:S.them].name;$("heard").textContent="";$("liveTr").textContent=""},hide(){$("live").classList.remove("on")}};
+
+/* Traduction en direct puis validation */
+let ctrl=null,last=0;
+async function preview(text,from,to){
+  const now=Date.now();if(text.length<3||now-last<300)return;last=now;
+  ctrl?.abort();const c=ctrl=new AbortController();
+  try{const out=await translate(text,from,to,c.signal);if(c===ctrl){$("liveTr").textContent=out;if(faceOn)$(to===S.me?"fBot":"fTop").textContent=out}}catch{}
+}
+async function commit(text,side){
+  text=(text||"").trim();if(!text){live.hide();return}
+  const from=side==="me"?S.me:S.them,to=side==="me"?S.them:S.me;
+  ctrl?.abort();ctrl=null;status("Traduction…");
+  try{
+    const out=await translate(text,from,to);
+    live.hide();
+    if(!out){status("Pas de traduction reçue",1);return}
+    const t={text,out,side,from,to,at:Date.now()};turns.push(t);turns=turns.slice(-100);store.set("turns",turns);
+    render();paintFace();status("");say(out,to);
+  }catch{live.hide();status("Pas de connexion : traduction impossible",1)}
+}
+
+/* Micro */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+let cur=null,faceOn=false;
+const btns=side=>side==="me"?[$("micMe"),$("fMicMe")]:[$("micThem"),$("fMicThem")];
+function startRec(side){
+  if(!SR){status("Reconnaissance vocale indisponible : utilisez Safari ou Chrome",1);return}
+  if(cur){cur.finish();return}
+  if(window.speechSynthesis?.speaking)speechSynthesis.cancel();
+  const from=side==="me"?S.me:S.them,to=side==="me"?S.them:S.me;
+  const r=new SR();r.lang=from;r.interimResults=true;r.continuous=!ios;r.maxAlternatives=1;
+  const me={r,side,fin:"",int:"",got:false,done:false,sil:0,dog:0};cur=me;
+  btns(side).forEach(b=>b.classList.add("on"));live.show(side);status("Ouverture du micro…");
+  if(faceOn)$(side==="me"?"fBot":"fTop").textContent="…";
+  const end=()=>{lastMicEnd=Date.now();clearTimeout(me.sil);clearTimeout(me.dog);btns(side).forEach(b=>b.classList.remove("on"));if(cur===me)cur=null};
+  me.finish=()=>{if(me.done)return;me.done=true;end();try{r.stop()}catch{}const t=(me.fin+" "+me.int).trim();if(t)commit(t,side);else{live.hide();status("")}};
+  r.onstart=()=>{if(cur!==me)return;status("Parlez…");clearTimeout(me.dog);
+    me.dog=setTimeout(()=>{if(cur===me&&!me.got){me.done=true;end();try{r.abort()}catch{}live.hide();status("Aucun son reçu, réessayez",1)}},9000)};
+  r.onresult=e=>{
+    me.got=true;me.int="";clearTimeout(me.sil);me.sil=setTimeout(me.finish,+$("sil").value*1000);
+    for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)me.fin+=(me.fin&&!/\s$/.test(me.fin)?" ":"")+t;else me.int+=t}
+    const all=(me.fin+" "+me.int).trim();$("heard").textContent=all;status("");
+    if(faceOn)$(side==="me"?"fBot":"fTop").textContent=all;
+    preview(all,from,to);
+  };
+  r.onerror=e=>{
+    me.err=e.error;
+    if(e.error==="not-allowed"||e.error==="service-not-allowed")status("Micro refusé. Voir Réglages › Micro muet",1);
+    else if(e.error==="no-speech")status("Je n'ai rien entendu");
+    else if(e.error==="language-not-supported")status(L[from].name+" n'est pas reconnu sur cet appareil",1);
+    else if(e.error==="audio-capture")status("Micro occupé par une autre appli",1);
+    else if(e.error!=="aborted")status("Erreur micro : "+e.error,1);
+  };
+  r.onend=()=>{if(me.done)return;me.done=true;end();const t=(me.fin+" "+me.int).trim();if(t)commit(t,side);else live.hide()};
+  try{r.start()}catch(e){me.done=true;end();live.hide();status("Micro non démarré, réessayez",1)}
+}
+$("micMe").onclick=$("fMicMe").onclick=()=>startRec("me");
+$("micThem").onclick=$("fMicThem").onclick=()=>startRec("them");
+
+/* Clavier : langue détectée automatiquement */
+async function detectSide(text){
+  try{const u="https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=auto&tl="+encodeURIComponent(L[S.me].tr)+"&q="+encodeURIComponent(text);
+    const j=await (await fetch(u)).json();const det=String(j[2]||"").toLowerCase();
+    return det&&det.split("-")[0]!==L[S.me].tr.split("-")[0]?"them":"me"}catch{return "me"}
+}
+let pause=0;
+async function sendTyped(){clearTimeout(pause);const v=$("txt").value.trim();$("txt").value="";if(!v)return;commit(v,await detectSide(v))}
+$("form").onsubmit=e=>{e.preventDefault();sendTyped()};
+$("txt").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendTyped()}};
+$("txt").addEventListener("input",()=>{clearTimeout(pause);if($("auto").checked&&$("txt").value.trim())pause=setTimeout(sendTyped,1700)});
+$("kbBtn").onclick=()=>{const f=$("form");f.classList.toggle("on");if(f.classList.contains("on"))$("txt").focus()};
+
+/* Face à face */
+$("faceBtn").onclick=()=>{faceOn=true;$("face").classList.add("on");paintFace()};
+$("faceClose").onclick=()=>{faceOn=false;$("face").classList.remove("on")};
+
+/* Réglages */
+$("speak").checked=store.get("speak",true);$("auto").checked=store.get("auto",true);
+$("rate").value=store.get("rate",0.95);$("sil").value=store.get("sil",0.7);
+const fr=v=>String(v).replace(".",",");
+const showSet=()=>{$("rateV").textContent=fr((+$("rate").value).toFixed(2));$("silV").textContent=fr((+$("sil").value).toFixed(1))+" s de silence"};showSet();
+$("rate").oninput=()=>{showSet();store.set("rate",+$("rate").value)};
+$("sil").oninput=()=>{showSet();store.set("sil",+$("sil").value)};
+$("speak").onchange=e=>{store.set("speak",e.target.checked);if(!e.target.checked)speechSynthesis?.cancel()};
+$("auto").onchange=e=>store.set("auto",e.target.checked);
+function fillVoices(){
+  const sel=$("vsel");if(!sel)return;const base=nl(S.them).split("-")[0];
+  const list=voices.filter(v=>nl(v.lang).split("-")[0]===base&&!ROBOT.test(v.name));const best=pickVoice(S.them);
+  sel.innerHTML="";$("vLangL").textContent=L[S.them].fl+" "+L[S.them].name;
+  for(const v of list){const o=document.createElement("option");o.value=v.voiceURI;o.textContent=v.name;if(best&&v.voiceURI===best.voiceURI)o.selected=true;sel.append(o)}
+  if(!list.length){const o=document.createElement("option");o.textContent="Voix par défaut";sel.append(o)}
+}
+$("vsel").onchange=e=>store.set("voice-"+nl(S.them).split("-")[0],e.target.value);
+$("vtest").onclick=()=>{const t=[...turns].reverse().find(t=>t.to===S.them);say(t?t.out:"你好，很高兴认识你",S.them,true)};
+$("setBtn").onclick=()=>{fillVoices();openSheet("setSheet")};
+$("clear").onclick=()=>{turns=[];store.set("turns",turns);render();closeSheets()};
+
+/* Accueil (première ouverture) */
+$("go").onclick=()=>{store.set("welcomed",true);closeSheets()};
+if(!store.get("welcomed",false))setTimeout(()=>openSheet("welcome"),400);
+
+if(!SR)status("Micro indisponible ici : utilisez le clavier",1);
+paintLangs();render();
+}
+</script>
+</body>
+</html>
