@@ -40,6 +40,8 @@ const FIX = {
   "TW|San Min Chu-i": { musique: "Cheng Mao-yun", langCodes: ["zh"] },
   "MA|Anachid el watani (النشيد الوطني)": { musique: "Léo Morgan", langCodes: ["ar"] },
   "QA|As Salam al Amiri": { musique: "Abdul Aziz Nasser Al-Obaidan" },
+  // L'infobox Wikipédia de l'hymne palestinien n'a pas de fichier audio : enregistrement Commons (domaine public).
+  "PS|Fida'i": { audioFile: "Fedai.ogg" },
   "XK|Europe": { paroles: "Sans paroles", langCodes: [] },
   "BA|Intermeco": { paroles: "Sans paroles officielles", langCodes: [] },
   "SM|Inno Nazionale della Repubblica": { paroles: "Sans paroles officielles", langCodes: [] },
