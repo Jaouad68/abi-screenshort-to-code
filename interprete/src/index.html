@@ -271,22 +271,44 @@ async function translate(text,from,to,signal){
 let voices=[];const loadV=()=>{voices=window.speechSynthesis?.getVoices()||[];fillVoices()};
 const ROBOT=/albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|junior|ralph|fred|kathy|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley|compact/i;
 const nl=s=>String(s).toLowerCase().replace("_","-");
+// Chinois : la région compte (zh-CN mandarin, zh-TW, zh-HK cantonais). Ne jamais lire du mandarin avec une voix cantonaise.
+const FAM={"zh-cn":["zh-cn","cmn-cn","cmn-hans-cn","zh-hans-cn","zh-hans"],"zh-tw":["zh-tw","cmn-tw","cmn-hant-tw","zh-hant-tw"],"yue-hk":["zh-hk","yue-hk","yue-hant-hk","yue"]};
+const ttsLang=code=>nl(code)==="yue-hk"?"zh-HK":code;
+function voicesFor(code){
+  const b=nl(code),base=b.split("-")[0],fam=FAM[b];
+  if(fam){
+    const exact=voices.filter(v=>fam.includes(nl(v.lang)));
+    if(exact.length||b!=="zh-cn")return exact;
+    return voices.filter(v=>/^(zh|cmn)/.test(nl(v.lang))&&!/hk|yue|tw/.test(nl(v.lang)));
+  }
+  return voices.filter(v=>nl(v.lang).split("-")[0]===base);
+}
 function pickVoice(code){
-  const b=nl(code),base=b.split("-")[0],pref=store.get("voice-"+base,"");
-  const list=voices.filter(v=>nl(v.lang).split("-")[0]===base);
-  if(pref){const v=list.find(v=>v.voiceURI===pref);if(v)return v}
+  const b=nl(code),base=b.split("-")[0];
+  const list=voicesFor(code);
+  for(const pref of [store.get("voice-"+b,""),store.get("voice-"+base,"")]){if(pref){const v=list.find(v=>v.voiceURI===pref);if(v)return v}}
   const sc=v=>(/premium/i.test(v.name)?40:0)+(/enhanced|amélior|neural|natural/i.test(v.name)?25:0)+(/siri/i.test(v.name)?15:0)+(/google/i.test(v.name)?12:0)+(nl(v.lang)===b?5:0)+(v.localService?2:0)-(ROBOT.test(v.name)?100:0);
   return list.sort((x,y)=>sc(y)-sc(x))[0];
 }
+// iOS : la synthèse vocale doit être "débloquée" par un premier toucher, sinon les lectures lancées après la traduction restent muettes
+let ttsReady=false;
+function unlockTTS(){
+  if(ttsReady||!window.speechSynthesis)return;ttsReady=true;
+  try{const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}catch{}
+}
+["pointerdown","touchend","keydown"].forEach(ev=>document.addEventListener(ev,unlockTTS,{capture:true}));
 let lastMicEnd=0,speakTimer=0;
 function chunks(t){const parts=t.replace(/\s+/g," ").match(/[^.!?。！？؟…]+[.!?。！？؟…]*\s*/g)||[t];const out=[];for(const p of parts){const q=p.trim();if(!q)continue;if(out.length&&(out[out.length-1]+q).length<120)out[out.length-1]+=" "+q;else out.push(q)}return out}
 function say(text,code,force){
   if(!window.speechSynthesis||!text||(!force&&!$("speak").checked))return;
   clearTimeout(speakTimer);speechSynthesis.cancel();
+  const wait=(ios?700:250)-(Date.now()-lastMicEnd);
   speakTimer=setTimeout(()=>{
     const v=pickVoice(code),rate=+$("rate").value;
-    for(const c of chunks(text)){const u=new SpeechSynthesisUtterance(c);if(v)u.voice=v;u.lang=v?.lang||code;u.rate=rate;u.pitch=1;speechSynthesis.speak(u)}
-  },Math.max(60,250-(Date.now()-lastMicEnd)));
+    if(!v&&voices.length)status("Aucune voix "+L[code].name+" sur cet appareil. iPhone : Réglages › Accessibilité › Contenu énoncé › Voix › Chinois",1);
+    try{speechSynthesis.resume()}catch{}
+    for(const c of chunks(text)){const u=new SpeechSynthesisUtterance(c);if(v)u.voice=v;u.lang=v?.lang||ttsLang(code);u.rate=rate;u.pitch=1;speechSynthesis.speak(u)}
+  },Math.max(60,wait));
 }
 if(window.speechSynthesis){loadV();speechSynthesis.onvoiceschanged=loadV}
 
@@ -355,7 +377,7 @@ function startRec(side){
   if(cur){cur.finish();return}
   if(window.speechSynthesis?.speaking)speechSynthesis.cancel();
   const from=side==="me"?S.me:S.them,to=side==="me"?S.them:S.me;
-  const r=new SR();r.lang=from;r.interimResults=true;r.continuous=!ios;r.maxAlternatives=1;
+  const r=new SR();r.lang=(ios&&from==="yue-HK")?"zh-HK":from;r.interimResults=true;r.continuous=!ios;r.maxAlternatives=1;
   const me={r,side,fin:"",int:"",got:false,done:false,sil:0,dog:0};cur=me;
   btns(side).forEach(b=>b.classList.add("on"));live.show(side);status("Ouverture du micro…");
   if(faceOn)$(side==="me"?"fBot":"fTop").textContent="…";
@@ -411,13 +433,13 @@ $("sil").oninput=()=>{showSet();store.set("sil",+$("sil").value)};
 $("speak").onchange=e=>{store.set("speak",e.target.checked);if(!e.target.checked)speechSynthesis?.cancel()};
 $("auto").onchange=e=>store.set("auto",e.target.checked);
 function fillVoices(){
-  const sel=$("vsel");if(!sel)return;const base=nl(S.them).split("-")[0];
-  const list=voices.filter(v=>nl(v.lang).split("-")[0]===base&&!ROBOT.test(v.name));const best=pickVoice(S.them);
+  const sel=$("vsel");if(!sel)return;
+  const list=voicesFor(S.them).filter(v=>!ROBOT.test(v.name));const best=pickVoice(S.them);
   sel.innerHTML="";$("vLangL").textContent=L[S.them].fl+" "+L[S.them].name;
   for(const v of list){const o=document.createElement("option");o.value=v.voiceURI;o.textContent=v.name;if(best&&v.voiceURI===best.voiceURI)o.selected=true;sel.append(o)}
   if(!list.length){const o=document.createElement("option");o.textContent="Voix par défaut";sel.append(o)}
 }
-$("vsel").onchange=e=>store.set("voice-"+nl(S.them).split("-")[0],e.target.value);
+$("vsel").onchange=e=>store.set("voice-"+nl(S.them),e.target.value);
 $("vtest").onclick=()=>{const t=[...turns].reverse().find(t=>t.to===S.them);say(t?t.out:"你好，很高兴认识你",S.them,true)};
 $("setBtn").onclick=()=>{fillVoices();openSheet("setSheet")};
 $("clear").onclick=()=>{turns=[];store.set("turns",turns);render();closeSheets()};
